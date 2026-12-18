@@ -215,7 +215,7 @@ aside .f select{width:100%;text-align:left}
 <main>
 <header>
   <div><h1>로나월드 스공 · DPS 계산기</h1>
-  <p class="upd">최종 수정: 2026-12-19 02:50</p>
+  <p class="upd">최종 수정: 2026-12-19 02:53</p>
   <p class="mut">직업을 고르고 스탯창 수치를 입력하면 스공과 스킬별 DPS가 나옵니다. 입력칸의 숫자는 예시값입니다.</p>
   <p class="mut">입력한 값은 이 브라우저에 자동으로 저장됩니다. 브라우저 캐시·사이트 데이터를 지우거나 다른 기기, 다른 브라우저에서 열면 기본값으로 돌아갑니다. 기본값으로 초기화 버튼을 누르면 모든 값이 처음 기본값으로 돌아갑니다.</p></div>
   <div class="right">
@@ -310,12 +310,12 @@ const HALO_CD = 0.03, LEVEL = 220;
 
 const JOBS = {
   cap: { name: '캡틴', etcItems: [], kind: 'cap', incName: '호밍 (데미지 증가, %)', wbText: '캐논 초당 100/60, 미사용 90/60', main: 'DEX', sub: 'STR', base: 18, wc: 5,
-    def: { mainExtra: 344, subA: 167, atk: 307, mastery: 60, boss: 24, inc: 20, selfCr: 0, selfCd: 0, etc: 0, cubeCr: 8, cubeCd: 0, wb: 1 },
+    def: { mainExtra: 344, subA: 167, atk: 307, mastery: 60, boss: 24, inc: 20, selfCr: 0, selfCd: 0, etc: 0, cubeCr: 8, cubeCd: 20, wb: 1 },
     skills: [
       { n: '캐논 (4발)', m: 390, hits: 4, rate: p => p.wb ? 100 / 60 : 90 / 60 },
       { n: '래피드', m: 200, hits: 1, rate: 500 / 60 } ] },
   vip: { name: '바이퍼', etcItems: [{ n: '에너지차지', v: 20 }], kind: 'vip', main: 'STR', sub: 'DEX', base: 2, wc: 5,
-    def: { mainExtra: 281, subA: 116, atk: 264, mastery: 60, boss: 24, inc: 0, selfCr: 30, selfCd: 80, etc: 20, cubeCr: 8, cubeCd: 15 },
+    def: { mainExtra: 281, subA: 116, atk: 264, mastery: 60, boss: 24, inc: 0, selfCr: 30, selfCd: 80, etc: 20, cubeCr: 8, cubeCd: 20 },
     fullAtk: 30, fullAtkName: '슈트폼', skillAtk: [{ n: '슈퍼트랜스폼', v: 30, note: '데몰리션만 적용' }, { n: '트랜스폼', v: 20, note: '피스트·드스만 적용' }],
     skills: [
       { n: '데몰 (8타)', m: 900, hits: 8, rate: 26 / 60, xatk: 30 },
@@ -327,16 +327,16 @@ const JOBS = {
     def: { mainExtra: 301, subA: 136, subB: 85, atk: 261, mastery: 60, boss: 24, inc: 0, selfCr: 50, selfCd: 100, etc: 0, cubeCr: 8, cubeCd: 20 },
     skills: [ { n: '트스 (6발)', m: 225, hits: 4.5, rate: 100 / 60 } ] },
   sha: { name: '섀도어', kind: 'rogue', main: 'LUK', sub: 'DEX+STR', base: -3, wc: 5,
-    def: { mainExtra: 320, subA: 148, subB: 86, atk: 266, mastery: 60, boss: 24, inc: 0, selfCr: 0, selfCd: 0, etc: 0, cubeCr: 8, cubeCd: 0 },
+    def: { mainExtra: 320, subA: 148, subB: 86, atk: 266, mastery: 60, boss: 24, inc: 0, selfCr: 0, selfCd: 0, etc: 0, cubeCr: 8, cubeCd: 20 },
     skills: [
       { n: '새비지 (7타)', m: 180, hits: 7, rate: 100 / 60 },
       { n: '부스 1타', g: '부스', hb: 1, hbl: '타겟당 타수', fh: 1, m: 500, hits: 1, rate: 90 / 60 },
       { n: '부스', pn: '부스', g: '부스', pick: [2, 3, 4], m: 500, hits: 2, rate: 90 / 60 } ] },
   bow: { name: '보우마스터', etcItems: [{ n: '집중', v: 17.34, note: '1분 기준' }], kind: 'cap', main: 'DEX', sub: 'STR', base: 18, wc: 4.6,
-    def: { mainExtra: 368, subA: 155, atk: 306, mastery: 90, boss: 24, inc: 0, selfCr: 40, selfCd: 100, etc: 17.34, cubeCr: 8, cubeCd: 15 },
+    def: { mainExtra: 368, subA: 155, atk: 306, mastery: 90, boss: 24, inc: 0, selfCr: 40, selfCd: 100, etc: 17.34, cubeCr: 8, cubeCd: 20 },
     skills: [ { n: '폭시', m: 100, hits: 1, rate: 500 / 60 } ] },
   sin: { name: '신궁', kind: 'cap', wbText: '스트레이프 초당 100/60, 미사용 90/60', main: 'DEX', sub: 'STR', base: 18, wc: 5,
-    def: { mainExtra: 256, subA: 116, atk: 280, mastery: 90, boss: 24, inc: 0, selfCr: 40, selfCd: 100, etc: 0, cubeCr: 8, cubeCd: 0, wb: 1, snipeDmg: 599999, snipeN: 6, cycle: 4.35 },
+    def: { mainExtra: 256, subA: 116, atk: 280, mastery: 90, boss: 24, inc: 0, selfCr: 40, selfCd: 100, etc: 0, cubeCr: 8, cubeCd: 20, wb: 1, snipeDmg: 599999, snipeN: 6, cycle: 4.35 },
     skills: [
       { n: '스트레이프 + 스나이핑', g: '스트레이프', gshare: ['m', 'hb'], hb: 4, hbl: '발수', fh: 1, m: 130, hits: 4, snipe: true, rate: p => p.wb ? 100 / 60 : 90 / 60 },
       { n: '스트레이프 (4발) · 스트만 사용', g: '스트레이프', hb: 4, fh: 1, m: 130, hits: 4, rate: p => p.wb ? 100 / 60 : 90 / 60 } ] },
@@ -351,7 +351,7 @@ const JOBS = {
     skills: [ { n: '일루전 (4타)', m: 140, hits: 4, rate: 68 / 60 } ] }
   ,dbl: { name: '듀얼블레이더', unfinished: true, kind: 'rogue', main: 'LUK', sub: 'DEX+STR', base: -3, wc: 3.6, weapons: true,
     sharpCr: 0, sharpCd: 0, lockSelf: true, hideConds: ['sharp'], selfLabel: '쏜즈', condNames: { base: '쏜즈', rb: '쏜즈+렌보' },
-    def: { mainExtra: 354, subA: 154, subB: 103, atk: 393, mastery: 60, dagger: 0.614, blade: 0.441, boss: 24, inc: 60, selfCr: 35, selfCd: 350, etc: 0, cubeCr: 8, cubeCd: 15 },
+    def: { mainExtra: 354, subA: 154, subB: 103, atk: 393, mastery: 60, dagger: 0.614, blade: 0.441, boss: 24, inc: 60, selfCr: 35, selfCd: 350, etc: 0, cubeCr: 8, cubeCd: 20 },
     skills: [
       { n: '사슬지옥 (1타)', g: '사슬지옥', gshare: ['m', 'rate'], m: 250, hits: 2, rate: 1 },
       { n: '사슬지옥 (12타 + 미러이미징 3타)', g: '사슬지옥', m: 250, hits: 12.3, hitsMin: 4.5, rate: 1 },
