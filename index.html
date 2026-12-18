@@ -213,7 +213,7 @@ aside .f select{width:100%;text-align:left}
 <main>
 <header>
   <div><h1>로나월드 스공 · DPS 계산기</h1>
-  <p class="upd">최종 수정: 2026-12-18 16:41</p>
+  <p class="upd">최종 수정: 2026-12-18 16:48</p>
   <p class="mut">직업을 고르고 스탯창 수치를 입력하면 스공과 스킬별 DPS가 나옵니다. 입력칸의 숫자는 예시값입니다.</p>
   <p class="mut">입력한 값은 이 브라우저에 자동으로 저장됩니다. 브라우저 캐시·사이트 데이터를 지우거나 다른 기기, 다른 브라우저에서 열면 기본값으로 돌아갑니다. 기본값으로 초기화 버튼을 누르면 모든 값이 처음 기본값으로 돌아갑니다.</p></div>
   <div class="right">
@@ -257,7 +257,7 @@ aside .f select{width:100%;text-align:left}
   <div class="buf buf1"><label class="chk"><input id="on-dalgi" type="checkbox" checked> <span id="lbl-dalgi">딸기우유</span></label><input id="g-dalgi" type="hidden"></div>
   <label class="chk"><input id="horn" type="checkbox"> <span id="lbl-horn">혼테일 버프</span></label>
   <label class="chk"><input id="pink" type="checkbox"> <span id="lbl-pink">핑크빈 버프</span></label>
-  <p class="mut">딸기우유, 혼테일 버프, 핑크빈 버프는 하나만 선택할 수 있습니다. 혼테일·핑크빈을 켜면 렌보의 공격력 상승도 적용되지 않습니다. 렌보 크확·크뎀은 그대로입니다.</p>
+  <p class="mut">딸기우유, 혼테일 버프, 핑크빈 버프는 하나만 선택할 수 있습니다. 혼테일·핑크빈을 켜면 렌보의 <span class="atkn">공격력</span> 상승도 적용되지 않습니다. 렌보 크확·크뎀은 그대로입니다.</p>
   <h3>스킬 데이터</h3>
   <div id="skills-edit" class="scroll"></div>
 </details>
@@ -271,7 +271,7 @@ aside .f select{width:100%;text-align:left}
 </section>
 <section>
   <h2>스킬별 DPS</h2>
-  <p class="mut">풀버프 기준(메용·영메·딸기·상딸·분노·쿠키). 샤프+렌보는 렌보 공격력 +30 포함.</p>
+  <p class="mut">풀버프 기준(메용·영메·딸기·상딸·분노·쿠키). 샤프+렌보는 렌보 <span class="atkn">공격력</span> +<span id="rb-n">30</span> 포함.</p>
   <div class="wbrow">
   <label class="chk" id="wb-wrap"><input id="wb" type="checkbox" checked> 윈드부스터 사용 (<span id="wb-text"></span>)</label>
   <label class="snl" id="snipe-wrap" style="display:none"><span>스나이핑 데미지</span><input id="f-snipeDmg" type="number" step="1000" inputmode="numeric" placeholder="0"></label>
@@ -509,6 +509,7 @@ function buildForm() {
   ['rb', 'dalgi', 'sangdal', 'bunno', 'cookie'].forEach(k => { const v = S.bf[S.job][k]; $('g-' + k).value = v === 0 ? '' : v; $('g-' + k).placeholder = '0'; });
   { const nm = { rb: '렌보', dalgi: '딸기우유', sangdal: '상딸', bunno: j.bunnoName || '분노', cookie: '쿠키' }; ['rb', 'dalgi', 'sangdal', 'bunno', 'cookie'].forEach(k => { const v = S.bf[S.job][k]; $('lbl-' + k).textContent = v ? `${nm[k]} (${atkName(S.job)} +${v})` : nm[k]; });
     $('lbl-rb').innerHTML = $('lbl-rb').textContent + '<small class="l2">크확 10% + 크뎀 10%</small>'; }
+  document.querySelectorAll('.atkn').forEach(e => e.textContent = atkName(S.job)); $('rb-n').textContent = S.bf[S.job].rb;
   $('lbl-atk').textContent = atkName(S.job); $('lbl-ym').textContent = atkName(S.job); { const ev = JOBS[S.job].evan; $('lbl-horn').textContent = `혼테일 버프 (${atkName(S.job)} +${ev ? 40 : 30})`; $('lbl-pink').textContent = `핑크빈 버프 (${atkName(S.job)} +${ev ? 45 : 35})`; }
   // skill selector for comparison
   $('cmp-skill').innerHTML = sks.map((s, i) => `<option value="${i}">${s.n}</option>`).join('');
@@ -520,7 +521,7 @@ function buildForm() {
   $('wb').checked = !!p.wb;
   document.querySelectorAll('.job').forEach(b => b.classList.toggle('on', b.dataset.j === S.job));
   $('jobname').textContent = j.name;
-  $('stat-note').textContent = `레벨 220 기준 · ${j.main} 기본 = ${j.base + 1100} + 추가값 · 무기상수 ${j.wc}`;
+  { const lv = p.level > 0 ? p.level : 220; $('stat-note').textContent = `레벨 ${lv} 기준 · ${j.main} 기본 = ${j.base + lv * 5} + 추가값 · 무기상수 ${j.wc}`; }
 }
 function readForm() {
   const p = S.p[S.job], j = JOBS[S.job];
