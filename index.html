@@ -147,6 +147,19 @@ aside .f input[type=number],aside .f select{height:34px;text-align:right;padding
 /* 효율 비교 스킬 선택(.row): 원래 배치로 복구 */
 .row{display:flex;grid-template-columns:none;gap:18px;flex-wrap:wrap}
 .row .f{display:flex;flex-direction:column;gap:4px;width:300px}
+/* 추가 테마 6종 + 배경 그라데이션 */
+body{background:var(--bgi,var(--bg));background-attachment:fixed;min-height:100vh}
+[data-theme=blue]{--bgi:linear-gradient(135deg,#e6f0ff,#f1f6ff 55%,#dce9ff)}
+[data-theme=mint]{--bgi:linear-gradient(135deg,#e3f6ee,#f1fbf6 55%,#d6f0e3)}
+[data-theme=pink]{--bgi:linear-gradient(135deg,#fdebf3,#fff5f9 55%,#fbdbe8)}
+[data-theme=night]{--bgi:linear-gradient(160deg,#0b1020,#131c36 60%,#0e1424)}
+[data-theme=lavender]{--bg:#efe9ff;--fg:#271a4a;--mut:#43326f;--card:#ffffff;--line:#d6c9f5;--ac:#7c4dff;--acbg:#e4daff;--in:#f8f5ff;--on:#fff;--head:#e7defd;--bgi:linear-gradient(135deg,#efe9ff,#f7f3ff 55%,#e3d9ff)}
+[data-theme=sunset]{--bg:#fff0e3;--fg:#3d2012;--mut:#63361f;--card:#ffffff;--line:#f6cfae;--ac:#f26a1b;--acbg:#ffe1cb;--in:#fff8f2;--on:#fff;--head:#ffe6d2;--bgi:linear-gradient(135deg,#ffeedd,#fff7ef 50%,#ffe0c8)}
+[data-theme=ocean]{--bg:#e0f5f8;--fg:#0f2f38;--mut:#1f4d5a;--card:#ffffff;--line:#b5e0e8;--ac:#0891b2;--acbg:#cdeef5;--in:#f1fbfd;--on:#fff;--head:#d3f0f6;--bgi:linear-gradient(135deg,#dff4f8,#eefafc 55%,#cdeef5)}
+[data-theme=mocha]{--bg:#f3ebe2;--fg:#33241a;--mut:#58402f;--card:#fffdf9;--line:#dfcfbd;--ac:#9a5b34;--acbg:#ecdcca;--in:#faf5ee;--on:#fff;--head:#eadccb;--bgi:linear-gradient(135deg,#f3ebe2,#faf5ee 55%,#eadccb)}
+[data-theme=forest]{--bg:#0d1a14;--fg:#e8f6ee;--mut:#cfe8da;--card:#15281f;--line:#2b4a3a;--ac:#4ade80;--acbg:#1f3b2c;--in:#10201a;--on:#07140d;--head:#1b3326;--bgi:linear-gradient(160deg,#08140e,#12261b 60%,#0d1a14)}
+[data-theme=neon]{--bg:#0a0a12;--fg:#f3f0ff;--mut:#ddd6ff;--card:#15142a;--line:#3a2f6b;--ac:#ff4fd8;--acbg:#2a1a4d;--in:#0f0e20;--on:#14001a;--head:#211a42;--bgi:radial-gradient(1200px 600px at 15% -10%,#2a1456,transparent),radial-gradient(900px 500px at 100% 0,#10304f,transparent),#0a0a12}
+.themes{flex-wrap:wrap}
 </style></head><body>
 <main>
 <header>
@@ -154,7 +167,7 @@ aside .f input[type=number],aside .f select{height:34px;text-align:right;padding
   <p class="mut">직업을 고르고 스탯창 수치를 입력하면 스공과 스킬별 DPS가 나옵니다. 입력칸의 숫자는 예시값입니다.</p>
   <p class="mut">입력한 값은 이 브라우저에 자동으로 저장됩니다. 브라우저 캐시·사이트 데이터를 지우거나 다른 기기, 다른 브라우저에서 열면 기본값으로 돌아갑니다. 기본값으로 초기화 버튼을 누르면 모든 값이 처음 기본값으로 돌아갑니다.</p></div>
   <div class="right">
-    <div class="themes"><span>테마</span><button data-t="blue" title="블루" style="background:#1f6feb"></button><button data-t="mint" title="민트" style="background:#0e9f6e"></button><button data-t="pink" title="핑크" style="background:#d6336c"></button><button data-t="night" title="나이트" style="background:#18213a"></button></div>
+    <div class="themes"><span>테마</span><button data-t="blue" title="블루" style="background:#1f6feb"></button><button data-t="mint" title="민트" style="background:#0e9f6e"></button><button data-t="pink" title="핑크" style="background:#d6336c"></button><button data-t="night" title="나이트" style="background:linear-gradient(135deg,#6cb2ff 50%,#18213a 50%)"></button><button data-t="lavender" title="라벤더" style="background:#7c4dff"></button><button data-t="sunset" title="선셋" style="background:#f26a1b"></button><button data-t="ocean" title="오션" style="background:#0891b2"></button><button data-t="mocha" title="모카" style="background:#9a5b34"></button><button data-t="forest" title="포레스트" style="background:linear-gradient(135deg,#4ade80 50%,#15281f 50%)"></button><button data-t="neon" title="네온" style="background:linear-gradient(135deg,#ff4fd8 50%,#15142a 50%)"></button></div>
   <div class="tools"><button id="btn-reset" type="button">기본값으로 초기화</button></div>
   <div id="tool-msg" class="mut" role="status"></div>
   </div>
@@ -547,7 +560,7 @@ document.addEventListener('change', e => { if (e.target.id === 'cmp-skill') { re
   const apply = t => { root.setAttribute('data-theme', t); document.querySelectorAll('.themes button').forEach(b => b.classList.toggle('on', b.dataset.t === t)); };
   let t = 'blue';
   try { t = localStorage.getItem('rona-theme') || 'blue'; } catch (e) {}
-  if (!['blue', 'mint', 'pink', 'night'].includes(t)) t = 'blue';
+  if (!['blue','mint','pink','night','lavender','sunset','ocean','mocha','forest','neon'].includes(t)) t = 'blue';
   apply(t);
   document.querySelectorAll('.themes button').forEach(b => b.addEventListener('click', () => { apply(b.dataset.t); try { localStorage.setItem('rona-theme', b.dataset.t); } catch (e) {} }));
 })();
