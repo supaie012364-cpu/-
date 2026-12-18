@@ -187,16 +187,19 @@ aside .f select{width:100%;text-align:left}
   <div id="form" class="grid"></div>
   <p class="mut" id="stat-note"></p>
 </section>
-<details open>
-  <summary>상세 설정 (직업별 기본값, 필요할 때만 수정)</summary>
-  <div id="adv" class="grid"></div>
-  <h3>오버로드링</h3>
+<section>
+  <h2>스펙</h2>
   <div class="grid">
+    <span id="spec-form" style="display:contents"></span>
     <label class="f"><span>오버로드링 크확 (%)</span><input id="ovCr" type="number" value="10"></label>
     <label class="f"><span>오버로드링 크뎀 (%)</span><input id="ovCd" type="number" value="20"></label>
   </div>
   <label class="chk"><input id="ovr" type="checkbox" checked> 오버로드링 적용</label>
   <label class="chk"><input id="halo" type="checkbox" checked> 헤일로 (크뎀 +3%)</label>
+</section>
+<details open>
+  <summary>상세 설정 (직업별 기본값, 필요할 때만 수정)</summary>
+  <div id="adv" class="grid"></div>
   <h3>레터링 (모든 직업)</h3>
   <div class="grid"><label class="f"><span>레터링 데미지 (%)</span><input id="letter" type="number" value="5"></label></div>
   <label class="chk"><input id="letterOn" type="checkbox"> 레터링 적용</label>
@@ -433,11 +436,8 @@ function buildForm() {
   // advanced
   let a = '';
   a += field('f-mastery', '숙련도 (%)', p.mastery, 1);
-  a += field('f-boss', '보스 공격력 (%)', p.boss, 0.1);
   a += field('f-selfCr', (j.selfLabel || '자체') + ' 크확 (%)', j.lockSelf ? j.def.selfCr : p.selfCr, 1, undefined, !!j.lockSelf);
   a += field('f-selfCd', (j.selfLabel || '자체') + ' 크뎀 (%)', j.lockSelf ? j.def.selfCd : p.selfCd, 1, undefined, !!j.lockSelf);
-  a += field('f-cubeCr', '큐브 크확 합 (%)', p.cubeCr, 1);
-  a += field('f-cubeCd', '큐브 크뎀 합 (%)', p.cubeCd, 1);
   a += field('f-inc', j.incName || '데미지 증가 (%)', p.inc, 1, j.incHint);
   if (j.evan) a += field('f-evDmg', '드래곤 퓨리 (데미지 증가, %)', p.evDmg, 1);
   if (j.etcItems) {
@@ -445,6 +445,7 @@ function buildForm() {
     j.etcItems.forEach((x, i) => { a += field('f-etc' + i, `${x.n} (${atkName(S.job)})`, parts[i], 1); });
   } else a += field('f-etc', '기타 버프 ' + atkName(S.job), p.etc, 1);
   $('adv').innerHTML = a;
+  $('spec-form').innerHTML = field('f-boss', '보스 공격력 (%)', p.boss, 0.1) + field('f-cubeCr', '큐브 크확 합 (%)', p.cubeCr, 1) + field('f-cubeCd', '큐브 크뎀 합 (%)', p.cubeCd, 1);
   // skills table
   const sks = skillsOf(S.job);
   let t = '<table class="tbl"><tr><th>스킬</th><th>배율 (%)</th><th>타수</th><th>초당 횟수</th><th>추가 (%)</th></tr>';
