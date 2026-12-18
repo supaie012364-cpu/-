@@ -174,6 +174,8 @@ aside .f select{width:100%;text-align:left}
 .buf{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .buf .chk{margin:0}
 .buf input[type=number]{width:60px;height:34px;text-align:right;opacity:.75;cursor:not-allowed}
+
+.buf1{margin-top:10px;max-width:330px}
 </style></head><body>
 <main>
 <header>
@@ -213,16 +215,16 @@ aside .f select{width:100%;text-align:left}
   <div class="grid">
     <label class="f"><span>메용</span><select id="meyong"><option value="5">메용10 (5%)</option><option value="10">메용20 (10%)</option><option value="15">메용30 (15%)</option></select></label>
     <div class="buf"><label class="chk"><input id="on-rb" type="checkbox" checked> 렌보 (딸기우유 대신)</label><input id="g-rb" type="number" readonly tabindex="-1"></div>
-    <div class="buf"><label class="chk"><input id="on-dalgi" type="checkbox" checked> 딸기우유</label><input id="g-dalgi" type="number" readonly tabindex="-1"></div>
     <div class="buf"><label class="chk"><input id="on-sangdal" type="checkbox" checked> 상딸</label><input id="g-sangdal" type="number" readonly tabindex="-1"></div>
     <div class="buf"><label class="chk"><input id="on-bunno" type="checkbox" checked> <span id="lbl-bunno">분노</span></label><input id="g-bunno" type="number" readonly tabindex="-1"></div>
     <div class="buf"><label class="chk"><input id="on-cookie" type="checkbox" checked> 쿠키</label><input id="g-cookie" type="number" readonly tabindex="-1"></div>
   </div>
   <label class="chk"><input id="yeongme" type="checkbox" checked> 영메 (<span id="lbl-ym">공격력</span> ×1.04)</label>
   <div class="chkrow"><label class="chk"><input id="letterOn" type="checkbox"> 레터링 적용</label><label class="inl"><span>데미지 (%)</span><input id="letter" type="number" value="5"></label></div>
+  <div class="buf buf1"><label class="chk"><input id="on-dalgi" type="checkbox" checked> 딸기우유</label><input id="g-dalgi" type="number" readonly tabindex="-1"></div>
   <label class="chk"><input id="horn" type="checkbox"> <span id="lbl-horn">혼테일 버프</span></label>
   <label class="chk"><input id="pink" type="checkbox"> <span id="lbl-pink">핑크빈 버프</span></label>
-  <p class="mut">혼테일·핑크빈 버프는 하나만 선택할 수 있습니다. 켜면 딸기우유와 렌보의 공격력은 적용되지 않습니다. 렌보 크확·크뎀은 그대로입니다.</p>
+  <p class="mut">딸기우유, 혼테일 버프, 핑크빈 버프는 하나만 선택할 수 있습니다. 혼테일·핑크빈을 켜면 렌보의 공격력 상승도 적용되지 않습니다. 렌보 크확·크뎀은 그대로입니다.</p>
   <h3>스킬 데이터</h3>
   <div id="skills-edit" class="scroll"></div>
 </details>
