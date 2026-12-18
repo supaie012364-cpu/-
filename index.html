@@ -200,9 +200,6 @@ aside .f select{width:100%;text-align:left}
 <details open>
   <summary>상세 설정 (직업별 기본값, 필요할 때만 수정)</summary>
   <div id="adv" class="grid"></div>
-  <h3>레터링 (모든 직업)</h3>
-  <div class="grid"><label class="f"><span>레터링 데미지 (%)</span><input id="letter" type="number" value="5"></label></div>
-  <label class="chk"><input id="letterOn" type="checkbox"> 레터링 적용</label>
   <h3>공통 버프</h3>
   <div class="grid">
     <label class="f"><span>메용</span><select id="meyong"><option value="5">메용10 (5%)</option><option value="10">메용20 (10%)</option><option value="15">메용30 (15%)</option></select></label>
@@ -213,6 +210,8 @@ aside .f select{width:100%;text-align:left}
     <label class="f"><span>쿠키</span><input id="g-cookie" type="number" value="12"></label>
   </div>
   <label class="chk"><input id="yeongme" type="checkbox" checked> 영메 (<span id="lbl-ym">공격력</span> ×1.04)</label>
+  <div class="grid" style="margin-top:10px"><label class="f"><span>레터링 데미지 (%)</span><input id="letter" type="number" value="5"></label></div>
+  <label class="chk"><input id="letterOn" type="checkbox"> 레터링 적용</label>
   <label class="chk"><input id="horn" type="checkbox"> <span id="lbl-horn">혼테일 버프</span></label>
   <label class="chk"><input id="pink" type="checkbox"> <span id="lbl-pink">핑크빈 버프</span></label>
   <p class="mut">혼테일·핑크빈 버프는 하나만 선택할 수 있습니다. 켜면 딸기우유와 렌보의 공격력은 적용되지 않습니다. 렌보 크확·크뎀은 그대로입니다.</p>
