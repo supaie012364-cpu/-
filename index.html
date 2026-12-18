@@ -50,7 +50,6 @@ footer{margin-top:20px;font-size:12px}
   <h2><span id="jobname"></span> 스탯 입력</h2>
   <div id="form" class="grid"></div>
   <p class="mut" id="stat-note"></p>
-  <label class="chk" id="wb-wrap"><input id="wb" type="checkbox"> 윈드부스터 사용 (캐논 초당 횟수 100/60, 미사용 90/60)</label>
 </section>
 
 <section>
@@ -126,9 +125,9 @@ const HALO_CD = 0.03, LEVEL = 220;
 
 const JOBS = {
   cap: { name: '캡틴', kind: 'cap', main: 'DEX', sub: 'STR', base: 18, wc: 5,
-    def: { mainExtra: 344, subA: 167, atk: 307, mastery: 60, boss: 15.8, inc: 20, selfCr: 0, selfCd: 0, etc: 0, cubeCr: 8, cubeCd: 0, wb: 0 },
+    def: { mainExtra: 344, subA: 167, atk: 307, mastery: 60, boss: 15.8, inc: 20, selfCr: 0, selfCd: 0, etc: 0, cubeCr: 8, cubeCd: 0 },
     skills: [
-      { n: '캐논 (4발)', m: 390, hits: 4, rate: p => p.wb ? 100 / 60 : 90 / 60 },
+      { n: '캐논 (4발)', m: 390, hits: 4, rate: 100 / 60 },
       { n: '래피드', m: 200, hits: 1, rate: 500 / 60 } ] },
   vip: { name: '바이퍼', kind: 'vip', main: 'STR', sub: 'DEX', base: 2, wc: 5,
     def: { mainExtra: 281, subA: 116, atk: 264, mastery: 60, boss: 16.6, inc: 0, selfCr: 30, selfCd: 80, etc: 20, cubeCr: 8, cubeCd: 15 },
@@ -297,8 +296,6 @@ function buildForm() {
   $('skills-edit').innerHTML = t + '</table>';
   ['rb', 'dalgi', 'sangdal', 'bunno', 'cookie'].forEach(k => $('g-' + k).value = S.bf[S.job][k]);
   $('lbl-bunno').textContent = j.bunnoName || '분노';
-  $('wb-wrap').style.display = S.job === 'cap' ? '' : 'none';
-  $('wb').checked = !!p.wb;
   $('lbl-atk').textContent = atkName(S.job); $('lbl-ym').textContent = atkName(S.job);
   // skill selector for comparison
   $('cmp-skill').innerHTML = sks.map((s, i) => `<option value="${i}">${s.n}</option>`).join('');
@@ -312,7 +309,6 @@ function readForm() {
   const p = S.p[S.job], j = JOBS[S.job];
   const map = { evDmg: 'f-evDmg', mainExtra: 'f-mainExtra', subA: 'f-subA', subB: 'f-subB', atk: 'f-atk', mastery: 'f-mastery', boss: 'f-boss', inc: 'f-inc', selfCr: 'f-selfCr', selfCd: 'f-selfCd', cubeCr: 'f-cubeCr', cubeCd: 'f-cubeCd', etc: 'f-etc' };
   for (const k in map) { const el = $(map[k]); if (el) p[k] = num(el.value); }
-  p.wb = $('wb').checked ? 1 : 0;
   const g = S.g;
   g.ovr = $('ovr').checked; g.ovCr = num($('ovCr').value); g.ovCd = num($('ovCd').value); g.halo = $('halo').checked; g.yeongme = $('yeongme').checked;
   g.meyong = num($('meyong').value); g.letterOn = $('letterOn').checked; g.letter = num($('letter').value);
