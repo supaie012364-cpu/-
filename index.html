@@ -211,16 +211,24 @@ aside .f select{width:100%;text-align:left}
 .snl input{width:130px;height:34px;text-align:right}
 .skn .l2{font-size:inherit;font-weight:inherit;color:inherit;margin-top:2px}
 .hbl{display:block;margin-top:2px;font-size:12px}
+
+#patch{border:1px solid var(--line,#8884);border-radius:14px;padding:0;width:min(560px,92vw);max-height:80vh;background:var(--card,#fff);color:var(--fg,#111)}
+#patch::backdrop{background:rgba(0,0,0,.45)}
+.pn-h{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line,#8884);position:sticky;top:0;background:inherit;font-size:17px}
+#pn-body{padding:6px 18px 16px;overflow:auto;max-height:calc(80vh - 60px);font-size:14.5px;line-height:1.5}
+#pn-body h4{margin:14px 0 4px;font-size:15px;color:var(--ac)}
+#pn-body ul{margin:0;padding-left:20px}#pn-body li{margin:3px 0}
 </style></head><body>
 <main>
 <header>
   <div><h1>로나월드 스공 · DPS 계산기</h1>
-  <p class="upd">최종 수정: 2026-12-19 02:53</p>
+  <p class="upd">최종 수정: 2026-12-19 02:56</p>
   <p class="mut">직업을 고르고 스탯창 수치를 입력하면 스공과 스킬별 DPS가 나옵니다. 입력칸의 숫자는 예시값입니다.</p>
   <p class="mut">입력한 값은 이 브라우저에 자동으로 저장됩니다. 브라우저 캐시·사이트 데이터를 지우거나 다른 기기, 다른 브라우저에서 열면 기본값으로 돌아갑니다. 기본값으로 초기화 버튼을 누르면 모든 값이 처음 기본값으로 돌아갑니다.</p></div>
   <div class="right">
     <div class="themes"><span>테마</span><button data-t="blue" title="블루" style="background:#1f6feb"></button><button data-t="mint" title="민트" style="background:#0e9f6e"></button><button data-t="pink" title="핑크" style="background:#d6336c"></button><button data-t="night" title="나이트" style="background:linear-gradient(135deg,#6cb2ff 50%,#18213a 50%)"></button><button data-t="lavender" title="라벤더" style="background:#7c4dff"></button><button data-t="sunset" title="선셋" style="background:#f26a1b"></button><button data-t="ocean" title="오션" style="background:#0891b2"></button><button data-t="mocha" title="모카" style="background:#9a5b34"></button><button data-t="forest" title="포레스트" style="background:linear-gradient(135deg,#4ade80 50%,#15281f 50%)"></button><button data-t="neon" title="네온" style="background:linear-gradient(135deg,#ff4fd8 50%,#15142a 50%)"></button></div>
-  <div class="tools"><button id="btn-reset" type="button">기본값으로 초기화</button></div>
+  <div class="tools"><button id="btn-patch" type="button">패치노트</button><button id="btn-reset" type="button">기본값으로 초기화</button></div>
+  <dialog id="patch"><div class="pn-h"><b>패치노트</b><button id="pn-x" type="button">닫기</button></div><div id="pn-body"></div></dialog>
   <div id="tool-msg" class="mut" role="status"></div>
   </div>
 </header>
@@ -667,6 +675,46 @@ document.addEventListener('change', e => { if (e.target.id === 'cmp-skill') { re
     btn.textContent = '한 번 더 누르면 기본값으로 초기화';
     t = setTimeout(() => { t = 0; btn.textContent = '기본값으로 초기화'; }, 3000);
   });
+})();
+
+// ── 패치노트 (최신순). 수정할 때마다 맨 위에 추가 ──
+const PATCH = [
+  ['12/19', [
+    '보우마스터: 무기상수 4.6으로 변경, 분노 적용',
+    '모든 직업 큐브 기본값을 크확 8%, 크뎀 20%로 변경',
+  ]],
+  ['12/18', [
+    '스킬 데이터: 같은 스킬(버스터, 드스, 부스, 스트레이프, 사슬지옥, 팬텀블로우)은 배율·타수·초당 횟수를 한 번만 수정',
+    '듀얼블레이더: 스킬명을 사슬지옥(12타 + 미러이미징 3타), 팬텀블로우(6타 + 미러이미징 6타)로 정리',
+    '영메 라벨 띄어쓰기 수정',
+    '바이퍼: 드스 1타겟(2배 적용)과 2타겟 동일 표기, 3~6타겟 선택으로 정리',
+    '바이퍼: 피스트 + 드스 1타겟 추가 (시트와 동일)',
+    '바이퍼: 피스트 5·6타 599,999 상한 적용, 피스트·드스 렌보 줄에 영메 곱 적용 (시트와 일치)',
+    '바이퍼: 풀버프 스공에 슈트폼 +30 포함',
+    '바이퍼: 슈퍼트랜스폼 공격력 +30(데몰리션만), 트랜스폼 공격력 +20(피스트·드스만) 추가',
+  ]],
+  ['12/18 이전', [
+    '에반: 보이는 숙련도 40%, 스킬 계산은 숙련도 90% 적용. 마력 기준 표기',
+    '신궁: 스나이핑 데미지 입력칸을 윈드부스터 옆으로 이동, 1회 평균은 스트레이프 기준',
+    '보우마스터: 집중 1분 기준 표기',
+    '상세 설정 직업별 수치를 수정 불가 텍스트로 고정, 렌보 크확·크뎀 표기',
+    '화면 위에 최종 수정 일시 표시',
+    '공통 버프를 체크박스로 변경 (렌보, 상딸, 분노, 쿠키, 딸기우유). 딸기우유·혼테일·핑크빈은 하나만 선택',
+    '레터링 적용을 영메 아래로 이동',
+    '스펙 항목 추가 (보스 공격력, 큐브 크확·크뎀, 오버로드링, 헤일로)',
+    '다크나이트: 분노 비활성',
+    '듀얼블레이더: 미완성으로 오픈, 쏜즈 크확 35% 크뎀 350% 고정. 아란은 준비중',
+    '직업 순서 변경 (전사 → 궁수 → 도적 → 해적 → 법사)',
+    '테마 10종, 기본값으로 초기화 버튼, 효율 비교 전체 표시, 스킬 표 한 덩어리로 정리',
+    '시트 계산식 기반으로 직업별 스킬 DPS 계산기 최초 공개',
+  ]],
+];
+(function () {
+  const dlg = document.getElementById('patch'); if (!dlg) return;
+  document.getElementById('pn-body').innerHTML = PATCH.map(([d, l]) => `<h4>${d}</h4><ul>${l.map(x => `<li>${x}</li>`).join('')}</ul>`).join('');
+  document.getElementById('btn-patch').addEventListener('click', () => dlg.showModal ? dlg.showModal() : dlg.setAttribute('open', ''));
+  document.getElementById('pn-x').addEventListener('click', () => dlg.close ? dlg.close() : dlg.removeAttribute('open'));
+  dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
 })();
 
 init();
