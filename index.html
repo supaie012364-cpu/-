@@ -170,6 +170,10 @@ aside .f select{width:100%;text-align:left}
 .chkrow .chk{margin:0}
 .chkrow .inl{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--fg)}
 .chkrow .inl input{width:78px;height:34px;text-align:right}
+
+.buf{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.buf .chk{margin:0}
+.buf input[type=number]{width:60px;height:34px;text-align:right;opacity:.75;cursor:not-allowed}
 </style></head><body>
 <main>
 <header>
@@ -208,11 +212,11 @@ aside .f select{width:100%;text-align:left}
   <h3>공통 버프</h3>
   <div class="grid">
     <label class="f"><span>메용</span><select id="meyong"><option value="5">메용10 (5%)</option><option value="10">메용20 (10%)</option><option value="15">메용30 (15%)</option></select></label>
-    <label class="f"><span>렌보 (딸기우유 대신 적용)</span><input id="g-rb" type="number" value="30"></label>
-    <label class="f"><span>딸기우유</span><input id="g-dalgi" type="number" value="20"></label>
-    <label class="f"><span>상딸</span><input id="g-sangdal" type="number" value="20"></label>
-    <label class="f"><span id="lbl-bunno">분노</span><input id="g-bunno" type="number" value="12"></label>
-    <label class="f"><span>쿠키</span><input id="g-cookie" type="number" value="12"></label>
+    <div class="buf"><label class="chk"><input id="on-rb" type="checkbox" checked> 렌보 (딸기우유 대신)</label><input id="g-rb" type="number" readonly tabindex="-1"></div>
+    <div class="buf"><label class="chk"><input id="on-dalgi" type="checkbox" checked> 딸기우유</label><input id="g-dalgi" type="number" readonly tabindex="-1"></div>
+    <div class="buf"><label class="chk"><input id="on-sangdal" type="checkbox" checked> 상딸</label><input id="g-sangdal" type="number" readonly tabindex="-1"></div>
+    <div class="buf"><label class="chk"><input id="on-bunno" type="checkbox" checked> <span id="lbl-bunno">분노</span></label><input id="g-bunno" type="number" readonly tabindex="-1"></div>
+    <div class="buf"><label class="chk"><input id="on-cookie" type="checkbox" checked> 쿠키</label><input id="g-cookie" type="number" readonly tabindex="-1"></div>
   </div>
   <label class="chk"><input id="yeongme" type="checkbox" checked> 영메 (<span id="lbl-ym">공격력</span> ×1.04)</label>
   <div class="chkrow"><label class="chk"><input id="letterOn" type="checkbox"> 레터링 적용</label><label class="inl"><span>데미지 (%)</span><input id="letter" type="number" value="5"></label></div>
@@ -389,7 +393,7 @@ const $ = id => document.getElementById(id);
 const fmt = n => Math.round(n).toLocaleString('ko-KR');
 const pct = n => (n * 100).toFixed(1) + '%';
 const jobIds = ['dk', 'bow', 'sin', 'nar', 'sha', 'dbl', 'cap', 'vip', 'eva'];
-const GLOBAL_DEF = { ovr: true, ovCr: 10, ovCd: 20, halo: true, letterOn: false, letter: 5, meyong: 15, yeongme: true, horn: false, pink: false, target: 0 };
+const GLOBAL_DEF = { ovr: true, ovCr: 10, ovCd: 20, halo: true, letterOn: false, letter: 5, meyong: 15, yeongme: true, horn: false, pink: false, on_rb: true, on_dalgi: true, on_sangdal: true, on_bunno: true, on_cookie: true, target: 0 };
 const BF_DEF = { rb: 30, dalgi: 20, sangdal: 20, bunno: 12, cookie: 12 };
 const atkName = j => JOBS[j].atkName || '공격력';
 const freshS = () => ({ v: 7, job: 'cap', cond: 'rb', skill: 0, pk: {}, bf: {}, add: { cr: 0, cd: 0, main: 0, atk: 0 }, g: { ...GLOBAL_DEF }, p: {}, sk: {} });
@@ -409,7 +413,7 @@ function buffs() {
   const g = S.g;
   const b = S.bf[S.job];
   const ev = JOBS[S.job].evan, food = g.horn || g.pink;
-  return { horn: g.horn ? (ev ? 40 : 30) : 0, pink: g.pink ? (ev ? 45 : 35) : 0, noRb: !!food, meyong: 1 + g.meyong / 100, yeongme: g.yeongme ? 1.04 : 1, rb: +b.rb, dalgi: food ? 0 : +b.dalgi, sangdal: +b.sangdal, bunno: +b.bunno, cookie: +b.cookie };
+  return { horn: g.horn ? (ev ? 40 : 30) : 0, pink: g.pink ? (ev ? 45 : 35) : 0, noRb: !!food, meyong: 1 + g.meyong / 100, yeongme: g.yeongme ? 1.04 : 1, rb: +b.rb, dalgi: food || !g.on_dalgi ? 0 : +b.dalgi, sangdal: g.on_sangdal ? +b.sangdal : 0, bunno: g.on_bunno ? +b.bunno : 0, cookie: g.on_cookie ? +b.cookie : 0 };
 }
 function skillsOf(j) {
   const ov = S.sk[j] || {};
@@ -483,7 +487,7 @@ function readForm() {
   if (j.etcItems) { p.etcParts = j.etcItems.map((x, i) => $('f-etc' + i) ? num($('f-etc' + i).value) : x.v); p.etc = p.etcParts.reduce((s, v) => s + v, 0); }
   if ($('wb')) p.wb = $('wb').checked ? 1 : 0;
   const g = S.g;
-  g.ovr = $('ovr').checked; g.ovCr = num($('ovCr').value); g.ovCd = num($('ovCd').value); g.halo = $('halo').checked; g.yeongme = $('yeongme').checked; g.horn = $('horn').checked; g.pink = $('pink').checked;
+  g.ovr = $('ovr').checked; g.ovCr = num($('ovCr').value); g.ovCd = num($('ovCd').value); g.halo = $('halo').checked; g.yeongme = $('yeongme').checked; g.horn = $('horn').checked; g.pink = $('pink').checked; ['rb', 'dalgi', 'sangdal', 'bunno', 'cookie'].forEach(k => g['on_' + k] = $('on-' + k).checked);
   g.meyong = num($('meyong').value); g.letterOn = $('letterOn').checked; g.letter = num($('letter').value);
   ['rb', 'dalgi', 'sangdal', 'bunno', 'cookie'].forEach(k => S.bf[S.job][k] = num($('g-' + k).value));
   g.target = num($('target').value);
@@ -509,7 +513,7 @@ function render() {
   } else $('tgt-out').innerHTML = '<span class="mut">목표 최대 스공을 입력하면 표시됩니다.</span>';
   // dps table (한 표)
   const sks = skillsOf(S.job);
-  const conds = CONDS.filter(([c]) => !(j.hideConds || []).includes(c));
+  const conds = CONDS.filter(([c]) => !(j.hideConds || []).includes(c) && !(c === 'rb' && S.g.on_rb === false));
   let h = '<div class="scroll"><table class="tbl big-tbl"><tr><th>스킬</th><th>조건</th><th>크확</th><th>크뎀</th><th>1회 평균</th><th>DPS</th></tr>';
   sks.forEach((sk, si) => {
     const title = sk.pick ? `${sk.pn} <select class="pk" data-i="${si}">${sk.pick.map(n => `<option value="${n}"${n === sk.sel ? ' selected' : ''}>${n}타</option>`).join('')}</select>` : sk.n;
@@ -548,7 +552,7 @@ function init() {
 function fill() {
   $('jobs').innerHTML = jobIds.map(j => `<button class="job" data-j="${j}">${JOBS[j].name}${JOBS[j].unfinished ? ' (미완성)' : ''}</button>`).join('') + '<button class="job off" disabled>아란 (준비중)</button>';
   const g = S.g;
-  $('ovr').checked = g.ovr; $('ovCr').value = g.ovCr; $('ovCd').value = g.ovCd; $('halo').checked = g.halo; $('yeongme').checked = g.yeongme; $('horn').checked = !!g.horn; $('pink').checked = !!g.pink; $('meyong').value = g.meyong;
+  $('ovr').checked = g.ovr; $('ovCr').value = g.ovCr; $('ovCd').value = g.ovCd; $('halo').checked = g.halo; $('yeongme').checked = g.yeongme; $('horn').checked = !!g.horn; $('pink').checked = !!g.pink; ['rb', 'dalgi', 'sangdal', 'bunno', 'cookie'].forEach(k => $('on-' + k).checked = g['on_' + k] !== false); $('meyong').value = g.meyong;
   $('letterOn').checked = g.letterOn; $('letter').value = g.letter;
   $('target').value = g.target || '';
   buildForm(); render();
