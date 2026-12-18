@@ -391,7 +391,7 @@ function load(st) {
   if (st && st.v === 7 && st.job && JOBS[st.job]) S = Object.assign(S, st);
   S.g = Object.assign({}, GLOBAL_DEF, S.g);
   S.add = Object.assign({ cr: 0, cd: 0, main: 0, atk: 0 }, S.add || {});
-  jobIds.forEach(j => { S.p[j] = Object.assign({}, JOBS[j].def, S.p[j] || {}); if (JOBS[j].wbText) S.p[j].wb = 1; if (j === 'dbl' && !S.p[j].selfCr && !S.p[j].selfCd) { S.p[j].selfCr = JOBS[j].def.selfCr; S.p[j].selfCd = JOBS[j].def.selfCd; } S.bf[j] = Object.assign({}, BF_DEF, JOBS[j].buff || {}, S.bf[j] || {}); });
+  jobIds.forEach(j => { S.p[j] = Object.assign({}, JOBS[j].def, S.p[j] || {}); if (JOBS[j].wbText) S.p[j].wb = 1; S.bf[j] = Object.assign({}, BF_DEF, JOBS[j].buff || {}, S.bf[j] || {}); });
 }
 function save() {
   try { window.claude?.hot?.snapshot(() => S); } catch (e) {}
