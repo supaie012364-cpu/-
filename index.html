@@ -190,9 +190,11 @@ const JOBS = {
   bow: { name: '보우마스터', etcItems: [{ n: '집중', v: 17.34 }], kind: 'cap', buff: { bunno: 0 }, main: 'DEX', sub: 'STR', base: 18, wc: 5,
     def: { mainExtra: 368, subA: 155, atk: 306, mastery: 90, boss: 24, inc: 0, selfCr: 40, selfCd: 100, etc: 17.34, cubeCr: 8, cubeCd: 15 },
     skills: [ { n: '폭시', m: 100, hits: 1, rate: 500 / 60 } ] },
-  sin: { name: '신궁', kind: 'cap', main: 'DEX', sub: 'STR', base: 18, wc: 5,
-    def: { mainExtra: 256, subA: 116, atk: 280, mastery: 90, boss: 24, inc: 0, selfCr: 40, selfCd: 100, etc: 0, cubeCr: 8, cubeCd: 0 },
-    skills: [ { n: '스트 (4발)', m: 130, hits: 4, rate: 100 / 60 } ] },
+  sin: { name: '신궁', kind: 'cap', wbText: '스트레이프 초당 100/60, 미사용 90/60', main: 'DEX', sub: 'STR', base: 18, wc: 5,
+    def: { mainExtra: 256, subA: 116, atk: 280, mastery: 90, boss: 24, inc: 0, selfCr: 40, selfCd: 100, etc: 0, cubeCr: 8, cubeCd: 0, wb: 1, snipeDmg: 599999, snipeN: 6, cycle: 4.35 },
+    skills: [
+      { n: '스트레이프 (4발) · 스트만 사용', m: 130, hits: 4, rate: p => p.wb ? 100 / 60 : 90 / 60 },
+      { n: '스트레이프 + 스나이핑', m: 130, hits: 4, snipe: true, rate: p => p.wb ? 100 / 60 : 90 / 60 } ] },
   dk: { name: '다크나이트', etcItems: [{ n: '비홀더', v: 15 }, { n: '드래곤블러드', v: 12 }], kind: 'cap', incName: '버서크 (데미지 증가, %)', incMode: 'mult', incHint: '240 입력 = 데미지 ×2.4', wbText: '버스터 초당 69/60, 미사용 61/60', buff: { bunno: 0 }, main: 'STR', sub: 'DEX', base: 18, wc: 5,
     def: { mainExtra: 338, subA: 196, atk: 317, mastery: 80, boss: 24, inc: 240, selfCr: 0, selfCd: 0, etc: 27, cubeCr: 8, cubeCd: 20, wb: 1 },
     skills: [
@@ -253,6 +255,10 @@ function skillRow(job, p, o, B, sk, cond, d) {
   const ncOwn = (S.max + S.min) / 2 * m * k * sk.hits;
   const cv = (S.max + S.min) / 2 * (job.critMode === 'mul' ? m * (1 + cd) : m + cd) * k * sk.hits;
   const one = cond === 'nocrit' ? nc : cv * cr + nc * (1 - cr);
+  if (sk.snipe) {
+    const tot = one * p.snipeN + p.snipeDmg;
+    return { cr, cd, max: S.max * m * k * sk.hits, min: S.min * m * k * sk.hits, one: tot, dps: tot / p.cycle, rate: 1 / p.cycle };
+  }
   return { cr, cd, max: S.max * m * k * sk.hits, min: S.min * m * k * sk.hits, one, dps: one * rate, rate };
 }
 
@@ -299,6 +305,7 @@ function skillsOf(j) {
   const ov = S.sk[j] || {};
   return JOBS[j].skills.map((s, i) => {
     const o = Object.assign({}, s, ov[i] || {});
+    if (s.snipe) { const pp = S.p[j]; o.n = `스트레이프 + 스나이핑 (스트 ${pp.snipeN}회 + 스나이핑 ${fmt(pp.snipeDmg)} / 사이클 ${pp.cycle}초)`; }
     if (s.pick) { const sel = (S.pk[j] && S.pk[j][i]) || s.pick[0]; o.hits = sel; o.sel = sel; o.n = `${s.pn} ${sel}타`; }
     return o;
   });
@@ -340,10 +347,12 @@ function buildForm() {
     const r = typeof s.rate === 'function' ? s.rate(p) : s.rate;
     t += `<tr><td>${s.n}</td><td><input class="sk" data-i="${i}" data-k="m" type="number" step="1" value="${s.m}"></td>
       <td>${s.pick ? `<span class="mut">${s.hits} (선택)</span>` : `<input class="sk" data-i="${i}" data-k="hits" type="number" step="1" value="${s.hits}">`}</td>
-      <td>${typeof s.rate === 'function' ? `<span class="mut">${r.toFixed(3)}</span>` : `<input class="sk" data-i="${i}" data-k="rate" data-def="${(+r).toFixed(5)}" type="number" step="0.01" value="${(+r).toFixed(5)}">`}</td>
+      <td>${s.snipe ? '<span class="mut">사이클</span>' : typeof s.rate === 'function' ? `<span class="mut">${r.toFixed(3)}</span>` : `<input class="sk" data-i="${i}" data-k="rate" data-def="${(+r).toFixed(5)}" type="number" step="0.01" value="${(+r).toFixed(5)}">`}</td>
       <td><input class="sk" data-i="${i}" data-k="bonus" type="number" step="1" value="${s.bonus || 0}"></td></tr>`;
   });
-  $('skills-edit').innerHTML = t + '</table>';
+  let snipeHtml = '';
+  if (j.skills.some(s => s.snipe)) snipeHtml = '<h3>스나이핑 추가 데미지</h3><div class="grid">' + field('f-snipeDmg', '스나이핑 데미지 (1회)', p.snipeDmg, 1000) + field('f-snipeN', '사이클 내 스트레이프 횟수', p.snipeN, 1) + field('f-cycle', '딜 사이클 (초)', p.cycle, 0.01) + '</div><p class="mut">스나이핑 포함 DPS = (스트레이프 1회 평균 × 횟수 + 스나이핑 데미지) ÷ 사이클 초. 스나이핑 데미지는 직접 입력합니다.</p>';
+  $('skills-edit').innerHTML = t + '</table>' + snipeHtml;
   ['rb', 'dalgi', 'sangdal', 'bunno', 'cookie'].forEach(k => $('g-' + k).value = S.bf[S.job][k]);
   $('lbl-bunno').textContent = j.bunnoName || '분노';
   $('lbl-atk').textContent = atkName(S.job); $('lbl-ym').textContent = atkName(S.job); { const ev = JOBS[S.job].evan; $('lbl-horn').textContent = `혼테일 버프 (${atkName(S.job)} +${ev ? 40 : 30})`; $('lbl-pink').textContent = `핑크빈 버프 (${atkName(S.job)} +${ev ? 45 : 35})`; }
@@ -359,7 +368,7 @@ function buildForm() {
 }
 function readForm() {
   const p = S.p[S.job], j = JOBS[S.job];
-  const map = { level: 'f-level', evDmg: 'f-evDmg', mainExtra: 'f-mainExtra', subA: 'f-subA', subB: 'f-subB', atk: 'f-atk', mastery: 'f-mastery', boss: 'f-boss', inc: 'f-inc', selfCr: 'f-selfCr', selfCd: 'f-selfCd', cubeCr: 'f-cubeCr', cubeCd: 'f-cubeCd', etc: 'f-etc' };
+  const map = { snipeDmg: 'f-snipeDmg', snipeN: 'f-snipeN', cycle: 'f-cycle', level: 'f-level', evDmg: 'f-evDmg', mainExtra: 'f-mainExtra', subA: 'f-subA', subB: 'f-subB', atk: 'f-atk', mastery: 'f-mastery', boss: 'f-boss', inc: 'f-inc', selfCr: 'f-selfCr', selfCd: 'f-selfCd', cubeCr: 'f-cubeCr', cubeCd: 'f-cubeCd', etc: 'f-etc' };
   for (const k in map) { const el = $(map[k]); if (el) p[k] = num(el.value); }
   if (j.etcItems) { p.etcParts = j.etcItems.map((x, i) => $('f-etc' + i) ? num($('f-etc' + i).value) : x.v); p.etc = p.etcParts.reduce((s, v) => s + v, 0); }
   if ($('wb')) p.wb = $('wb').checked ? 1 : 0;
