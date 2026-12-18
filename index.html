@@ -175,11 +175,9 @@ const JOBS = {
     skills: [
       { n: '데몰 (8타)', m: 900, hits: 8, rate: 26 / 60 },
       { n: '피스트 총합 (1~6타)', m: 300, hits: 10, rate: 0.33 },
-      { n: '드스 1타 (2배)', m: 810, hits: 2, rate: 1.11 },
-      { n: '드스 3타', m: 810, hits: 3, rate: 1.11 },
-      { n: '드스 4타', m: 810, hits: 4, rate: 1.11 },
-      { n: '드스 5타', m: 810, hits: 5, rate: 1.11 },
-      { n: '드스 6타', m: 810, hits: 6, rate: 1.11 } ] },
+      { n: '드스 1타 (2배 적용)', m: 810, hits: 2, rate: 1.11 },
+      { n: '드스 1타 (2배 미적용)', m: 810, hits: 1, rate: 1.11 },
+      { n: '드스', pn: '드스', pick: [3, 4, 5, 6], m: 810, hits: 3, rate: 1.11 } ] },
   nar: { name: '나이트로드', kind: 'rogue', main: 'LUK', sub: 'DEX+STR', base: -3, wc: 5,
     def: { mainExtra: 301, subA: 136, subB: 85, atk: 261, mastery: 60, boss: 24, inc: 0, selfCr: 50, selfCd: 100, etc: 0, cubeCr: 8, cubeCd: 20 },
     skills: [ { n: '트스 (6발)', m: 225, hits: 4.5, rate: 100 / 60 } ] },
@@ -278,7 +276,7 @@ const jobIds = Object.keys(JOBS);
 const GLOBAL_DEF = { ovr: true, ovCr: 10, ovCd: 20, halo: true, letterOn: false, letter: 5, meyong: 15, yeongme: true, horn: false, pink: false, target: 0 };
 const BF_DEF = { rb: 30, dalgi: 20, sangdal: 20, bunno: 12, cookie: 12 };
 const atkName = j => JOBS[j].atkName || '공격력';
-let S = { v: 7, job: 'cap', cond: 'rb', skill: 0, bf: {}, add: { cr: 0, cd: 0, main: 0, atk: 0 }, g: { ...GLOBAL_DEF }, p: {}, sk: {} };
+let S = { v: 7, job: 'cap', cond: 'rb', skill: 0, pk: {}, bf: {}, add: { cr: 0, cd: 0, main: 0, atk: 0 }, g: { ...GLOBAL_DEF }, p: {}, sk: {} };
 
 function load(st) {
   if (st && st.v === 7 && st.job && JOBS[st.job]) S = Object.assign(S, st);
@@ -298,7 +296,11 @@ function buffs() {
 }
 function skillsOf(j) {
   const ov = S.sk[j] || {};
-  return JOBS[j].skills.map((s, i) => Object.assign({}, s, ov[i] || {}));
+  return JOBS[j].skills.map((s, i) => {
+    const o = Object.assign({}, s, ov[i] || {});
+    if (s.pick) { const sel = (S.pk[j] && S.pk[j][i]) || s.pick[0]; o.hits = sel; o.sel = sel; o.n = `${s.pn} ${sel}타`; }
+    return o;
+  });
 }
 const num = v => { const x = parseFloat(v); return isNaN(x) ? 0 : x; };
 
@@ -336,7 +338,7 @@ function buildForm() {
   sks.forEach((s, i) => {
     const r = typeof s.rate === 'function' ? s.rate(p) : s.rate;
     t += `<tr><td>${s.n}</td><td><input class="sk" data-i="${i}" data-k="m" type="number" step="1" value="${s.m}"></td>
-      <td><input class="sk" data-i="${i}" data-k="hits" type="number" step="1" value="${s.hits}"></td>
+      <td>${s.pick ? `<span class="mut">${s.hits} (선택)</span>` : `<input class="sk" data-i="${i}" data-k="hits" type="number" step="1" value="${s.hits}">`}</td>
       <td>${typeof s.rate === 'function' ? `<span class="mut">${r.toFixed(3)}</span>` : `<input class="sk" data-i="${i}" data-k="rate" data-def="${(+r).toFixed(5)}" type="number" step="0.01" value="${(+r).toFixed(5)}">`}</td>
       <td><input class="sk" data-i="${i}" data-k="bonus" type="number" step="1" value="${s.bonus || 0}"></td></tr>`;
   });
@@ -388,7 +390,7 @@ function render() {
   const sks = skillsOf(S.job);
   let h = '';
   sks.forEach(sk => {
-    h += `<h3>${sk.n}</h3><div class="scroll"><table class="tbl"><tr><th>조건</th><th>크확</th><th>크뎀</th><th>1회 평균</th><th>DPS</th></tr>`;
+    h += `<h3>${sk.pick ? `${sk.pn} <select class="pk" data-i="${sks.indexOf(sk)}">${sk.pick.map(n => `<option value="${n}"${n === sk.sel ? ' selected' : ''}>${n}타</option>`).join('')}</select>` : sk.n}</h3><div class="scroll"><table class="tbl"><tr><th>조건</th><th>크확</th><th>크뎀</th><th>1회 평균</th><th>DPS</th></tr>`;
     CONDS.forEach(([c, nm]) => {
       const r = skillRow(j, p, o, B, sk, c);
       h += `<tr><td>${nm}</td><td>${c === 'nocrit' ? '-' : pct(r.cr)}</td><td>${c === 'nocrit' ? '-' : '+' + pct(r.cd)}</td><td>${fmt(r.one)}</td><td><b>${fmt(r.dps)}</b></td></tr>`;
@@ -428,6 +430,7 @@ document.addEventListener('click', e => {
   const b = e.target.closest('.job');
   if (b && !b.disabled) { readForm(); S.job = b.dataset.j; S.skill = 0; buildForm(); render(); }
 });
+document.addEventListener('input', e => { if (e.target.classList && e.target.classList.contains('pk')) { (S.pk[S.job] = S.pk[S.job] || {})[e.target.dataset.i] = +e.target.value; buildForm(); } });
 document.addEventListener('input', e => { if (e.target.id === 'horn' && e.target.checked) $('pink').checked = false; if (e.target.id === 'pink' && e.target.checked) $('horn').checked = false; });
 document.addEventListener('input', e => { if (e.target.matches('input,select') && !e.target.matches('aside input[type=number]')) { readForm(); render(); } });
 document.addEventListener('change', e => { if (e.target.matches('aside input[type=number]')) { readForm(); render(); } });
