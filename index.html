@@ -204,11 +204,16 @@ aside .f select{width:100%;text-align:left}
 .buf:has(.l2) .chk{align-items:flex-start}
 
 .f.lock small{font-size:13px;font-weight:600;margin-top:1px}
+
+.wbrow{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.wbrow .chk{margin:10px 0 0}
+.snl{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px;font-weight:600;color:var(--fg)}
+.snl input{width:130px;height:34px;text-align:right}
 </style></head><body>
 <main>
 <header>
   <div><h1>로나월드 스공 · DPS 계산기</h1>
-  <p class="upd">최종 수정: 2026-12-18 16:35</p>
+  <p class="upd">최종 수정: 2026-12-18 16:36</p>
   <p class="mut">직업을 고르고 스탯창 수치를 입력하면 스공과 스킬별 DPS가 나옵니다. 입력칸의 숫자는 예시값입니다.</p>
   <p class="mut">입력한 값은 이 브라우저에 자동으로 저장됩니다. 브라우저 캐시·사이트 데이터를 지우거나 다른 기기, 다른 브라우저에서 열면 기본값으로 돌아갑니다. 기본값으로 초기화 버튼을 누르면 모든 값이 처음 기본값으로 돌아갑니다.</p></div>
   <div class="right">
@@ -267,7 +272,10 @@ aside .f select{width:100%;text-align:left}
 <section>
   <h2>스킬별 DPS</h2>
   <p class="mut">풀버프 기준(메용·영메·딸기·상딸·분노·쿠키). 샤프+렌보는 렌보 공격력 +30 포함.</p>
+  <div class="wbrow">
   <label class="chk" id="wb-wrap"><input id="wb" type="checkbox" checked> 윈드부스터 사용 (<span id="wb-text"></span>)</label>
+  <label class="snl" id="snipe-wrap" style="display:none"><span>스나이핑 데미지</span><input id="f-snipeDmg" type="number" step="1000" inputmode="numeric" placeholder="0"></label>
+  </div>
   <div id="dps"></div>
 </section>
 <section>
@@ -449,7 +457,7 @@ function skillsOf(j) {
   const ov = S.sk[j] || {};
   return JOBS[j].skills.map((s, i) => {
     const o = Object.assign({}, s, ov[i] || {});
-    if (s.snipe) { const pp = S.p[j]; o.n = `스트레이프 + 스나이핑 (스트 ${pp.snipeN}회 + 스나이핑 ${fmt(pp.snipeDmg)} / 사이클 ${pp.cycle}초)`; }
+    if (s.snipe) { const pp = S.p[j]; o.n = `스트레이프 + 스나이핑 (스트 ${pp.snipeN}회 + 스나이핑 / 사이클 ${pp.cycle}초)`; }
     if (s.pick) { const sel = (S.pk[j] && S.pk[j][i]) || s.pick[0]; o.hits = sel; o.sel = sel; o.n = `${s.pn} ${sel}타`; }
     return o;
   });
@@ -496,7 +504,7 @@ function buildForm() {
       <td><input class="sk" data-i="${i}" data-k="bonus" type="number" step="1" value="${s.bonus || ''}" placeholder="0"></td></tr>`;
   });
   let snipeHtml = '';
-  if (j.skills.some(s => s.snipe)) snipeHtml = '<h3>스나이핑 추가 데미지</h3><div class="grid">' + field('f-snipeDmg', '스나이핑 데미지 (1회)', p.snipeDmg, 1000) + field('f-snipeN', '사이클 내 스트레이프 횟수', p.snipeN, 1) + field('f-cycle', '딜 사이클 (초)', p.cycle, 0.01) + '</div><p class="mut">스나이핑 포함 DPS = (스트레이프 1회 평균 × 횟수 + 스나이핑 데미지) ÷ 사이클 초. 스나이핑 데미지는 직접 입력합니다.</p>';
+  if (j.skills.some(s => s.snipe)) snipeHtml = '<h3>스나이핑 추가 데미지</h3><div class="grid">' + field('f-snipeN', '사이클 내 스트레이프 횟수', p.snipeN, 1) + field('f-cycle', '딜 사이클 (초)', p.cycle, 0.01) + '</div><p class="mut">스나이핑 포함 DPS = (스트레이프 1회 평균 × 횟수 + 스나이핑 데미지) ÷ 사이클 초. 스나이핑 데미지는 스킬별 DPS 위쪽 칸에 직접 입력합니다.</p>';
   $('skills-edit').innerHTML = t + '</table>' + snipeHtml;
   ['rb', 'dalgi', 'sangdal', 'bunno', 'cookie'].forEach(k => { const v = S.bf[S.job][k]; $('g-' + k).value = v === 0 ? '' : v; $('g-' + k).placeholder = '0'; });
   { const nm = { rb: '렌보', dalgi: '딸기우유', sangdal: '상딸', bunno: j.bunnoName || '분노', cookie: '쿠키' }; ['rb', 'dalgi', 'sangdal', 'bunno', 'cookie'].forEach(k => { const v = S.bf[S.job][k]; $('lbl-' + k).textContent = v ? `${nm[k]} (${atkName(S.job)} +${v})` : nm[k]; });
@@ -507,6 +515,7 @@ function buildForm() {
   if (S.skill >= sks.length) S.skill = 0;
   $('cmp-skill').value = S.skill;
   { const w = $('unfinished'); w.style.display = j.unfinished ? '' : 'none'; w.textContent = j.unfinished ? `${j.name}는 미완성입니다. 수치는 조정될 수 있습니다.` : ''; }
+  { const hs = j.skills.some(s => s.snipe); $('snipe-wrap').style.display = hs ? '' : 'none'; if (hs) $('f-snipeDmg').value = p.snipeDmg || ''; }
   $('wb-wrap').style.display = j.wbText ? '' : 'none'; $('wb-text').textContent = j.wbText || '';
   $('wb').checked = !!p.wb;
   document.querySelectorAll('.job').forEach(b => b.classList.toggle('on', b.dataset.j === S.job));
