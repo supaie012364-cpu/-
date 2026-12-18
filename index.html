@@ -56,6 +56,9 @@ aside .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .results section{margin:0 0 18px}
 .results{min-width:0}
 @media(max-width:980px){.layout{grid-template-columns:minmax(0,1fr)}aside{position:static;max-height:none;overflow:visible}}
+
+input[type=number]{-moz-appearance:textfield;appearance:textfield}
+input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 </style></head><body>
 <main>
 <header>
@@ -400,7 +403,9 @@ document.addEventListener('click', e => {
   const b = e.target.closest('.job');
   if (b && !b.disabled) { readForm(); S.job = b.dataset.j; S.skill = 0; buildForm(); render(); }
 });
-document.addEventListener('input', e => { if (e.target.matches('input,select')) { readForm(); render(); } });
+document.addEventListener('input', e => { if (e.target.matches('input,select') && !e.target.matches('aside input[type=number]')) { readForm(); render(); } });
+document.addEventListener('change', e => { if (e.target.matches('aside input[type=number]')) { readForm(); render(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('aside input[type=number]')) { readForm(); render(); e.target.select(); } });
 document.addEventListener('change', e => { if (e.target.id === 'cmp-skill' || e.target.id === 'cmp-cond') { readForm(); render(); } });
 
 init();
