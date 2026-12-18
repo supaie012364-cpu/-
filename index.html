@@ -301,12 +301,12 @@ function buildForm() {
   a += field('f-mastery', '숙련도 (%)', p.mastery, 1);
   a += field('f-boss', '보스 공격력 (%)', p.boss, 0.1);
   a += field('f-inc', j.incName || '데미지 증가 (%)', p.inc, 1, j.incHint || '없는 직업은 0');
-  a += field('f-etc', '기타 버프 ' + atkName(S.job), p.etc, 1);
+  if (j.evan) a += field('f-evDmg', '데미지 증가 2 (%)', p.evDmg, 1);
+  { const e = field('f-etc', '기타 버프 ' + atkName(S.job), p.etc, 1); a += j.evan ? e.replace('<label class="f"', '<label class="f" style="grid-column:1/-1"') : e; }
   a += field('f-selfCr', '자체 크확 (%)', p.selfCr, 1);
   a += field('f-selfCd', '자체 크뎀 (%)', p.selfCd, 1);
   a += field('f-cubeCr', '큐브 크확 합 (%)', p.cubeCr, 1);
   a += field('f-cubeCd', '큐브 크뎀 합 (%)', p.cubeCd, 1);
-  if (j.evan) a += field('f-evDmg', '데미지 증가 2 (%)', p.evDmg, 1);
   $('adv').innerHTML = a;
   // skills table
   const sks = skillsOf(S.job);
