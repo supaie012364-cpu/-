@@ -179,6 +179,11 @@ aside .f select{width:100%;text-align:left}
 
 .bnote{margin-left:4px;font-size:12.5px;color:var(--mut);font-weight:500}
 .chk input:disabled{cursor:not-allowed}
+
+/* 잠금 칸: 박스 없이 글자만 */
+.f.lock input,.buf input[readonly]{border:0!important;background:transparent!important;box-shadow:none!important;outline:none!important;pointer-events:none;opacity:1!important;cursor:default;padding:0 2px!important;font-weight:700;color:var(--fg);height:auto!important;min-height:0}
+.f.lock input{text-align:right}
+.buf input[readonly]{width:52px}
 </style></head><body>
 <main>
 <header>
@@ -407,7 +412,7 @@ function load(st) {
   if (st && st.v === 7 && st.job && JOBS[st.job]) S = Object.assign(S, st);
   S.g = Object.assign({}, GLOBAL_DEF, S.g);
   S.add = Object.assign({ cr: 0, cd: 0, main: 0, atk: 0 }, S.add || {});
-  jobIds.forEach(j => { S.p[j] = Object.assign({}, JOBS[j].def, S.p[j] || {}); if (JOBS[j].wbText) S.p[j].wb = 1; if (JOBS[j].lockSelf) { S.p[j].selfCr = JOBS[j].def.selfCr; S.p[j].selfCd = JOBS[j].def.selfCd; } S.bf[j] = Object.assign({}, BF_DEF, JOBS[j].buff || {}, S.bf[j] || {}); });
+  jobIds.forEach(j => { S.p[j] = Object.assign({}, JOBS[j].def, S.p[j] || {}); if (JOBS[j].wbText) S.p[j].wb = 1; ['mastery', 'selfCr', 'selfCd', 'inc', 'evDmg', 'etc'].forEach(k => { if (JOBS[j].def[k] != null) S.p[j][k] = JOBS[j].def[k]; }); delete S.p[j].etcParts; S.bf[j] = Object.assign({}, BF_DEF, JOBS[j].buff || {}, S.bf[j] || {}); });
 }
 function save() {
   try { window.claude?.hot?.snapshot(() => S); } catch (e) {}
@@ -431,7 +436,7 @@ function skillsOf(j) {
 const num = v => { const x = parseFloat(v); return isNaN(x) ? 0 : x; };
 
 function field(id, label, val, step, hint, locked) {
-  return `<label class="f${locked ? ' lock' : ''}"><span>${label}${locked ? ' 🔒' : ''}</span><input id="${id}"${locked ? ' readonly tabindex="-1"' : ''} type="number" inputmode="decimal" step="${step || 1}" value="${val === 0 ? '' : val}" placeholder="0">${hint ? `<small>${hint}</small>` : ''}</label>`;
+  return `<label class="f${locked ? ' lock' : ''}"><span>${label}</span><input id="${id}"${locked ? ' readonly tabindex="-1"' : ''} type="number" inputmode="decimal" step="${step || 1}" value="${val === 0 && !locked ? '' : val}" placeholder="0">${hint ? `<small>${hint}</small>` : ''}</label>`;
 }
 function buildForm() {
   const j = JOBS[S.job], p = S.p[S.job];
@@ -446,15 +451,15 @@ function buildForm() {
   $('form').innerHTML = h;
   // advanced
   let a = '';
-  a += field('f-mastery', '숙련도 (%)', p.mastery, 1);
-  a += field('f-selfCr', (j.selfLabel || '자체') + ' 크확 (%)', j.lockSelf ? j.def.selfCr : p.selfCr, 1, undefined, !!j.lockSelf);
-  a += field('f-selfCd', (j.selfLabel || '자체') + ' 크뎀 (%)', j.lockSelf ? j.def.selfCd : p.selfCd, 1, undefined, !!j.lockSelf);
-  a += field('f-inc', j.incName || '데미지 증가 (%)', p.inc, 1, j.incHint);
-  if (j.evan) a += field('f-evDmg', '드래곤 퓨리 (데미지 증가, %)', p.evDmg, 1);
+  a += field('f-mastery', '숙련도 (%)', j.def.mastery, 1, undefined, true);
+  a += field('f-selfCr', (j.selfLabel || '자체') + ' 크확 (%)', j.def.selfCr, 1, undefined, true);
+  a += field('f-selfCd', (j.selfLabel || '자체') + ' 크뎀 (%)', j.def.selfCd, 1, undefined, true);
+  a += field('f-inc', j.incName || '데미지 증가 (%)', j.def.inc, 1, j.incHint, true);
+  if (j.evan) a += field('f-evDmg', '드래곤 퓨리 (데미지 증가, %)', j.def.evDmg, 1, undefined, true);
   if (j.etcItems) {
     const parts = (p.etcParts && p.etcParts.length === j.etcItems.length) ? p.etcParts : j.etcItems.map(x => x.v);
-    j.etcItems.forEach((x, i) => { a += field('f-etc' + i, `${x.n} (${atkName(S.job)})`, parts[i], 1); });
-  } else a += field('f-etc', '기타 버프 ' + atkName(S.job), p.etc, 1);
+    j.etcItems.forEach((x, i) => { a += field('f-etc' + i, `${x.n} (${atkName(S.job)})`, x.v, 1, undefined, true); });
+  } else a += field('f-etc', '기타 버프 ' + atkName(S.job), j.def.etc, 1, undefined, true);
   $('adv').innerHTML = a;
   $('spec-form').innerHTML = field('f-boss', '보스 공격력 (%)', p.boss, 0.1) + field('f-cubeCr', '큐브 크확 합 (%)', p.cubeCr, 1) + field('f-cubeCd', '큐브 크뎀 합 (%)', p.cubeCd, 1);
   { const off = j.bunnoOff, cb = $('on-bunno'); cb.disabled = !!off; cb.checked = off ? false : S.g.on_bunno !== false; $('g-bunno').style.visibility = off ? 'hidden' : ''; }
