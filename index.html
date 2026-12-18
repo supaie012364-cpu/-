@@ -139,6 +139,14 @@ aside .f input[type=number],aside .f select{height:34px;text-align:right;padding
 .row .f>span{line-height:1.25}
 .row .f input[type=number]{height:34px}
 @media(max-width:900px){.row{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* 효율 비교 추가 옵션 입력(.grid.add): 한 줄 4칸 */
+.grid.add{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px 16px}
+.grid.add .f{display:grid;grid-template-columns:minmax(0,1fr) 84px;align-items:center;gap:0 8px}
+.grid.add .f input[type=number]{height:34px}
+@media(max-width:900px){.grid.add{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* 효율 비교 스킬 선택(.row): 원래 배치로 복구 */
+.row{display:flex;grid-template-columns:none;gap:18px;flex-wrap:wrap}
+.row .f{display:flex;flex-direction:column;gap:4px;width:300px}
 </style></head><body>
 <main>
 <header>
