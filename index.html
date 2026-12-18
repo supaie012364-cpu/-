@@ -165,7 +165,7 @@ const JOBS = {
       { n: '드스 6타', m: 810, hits: 6, rate: 1.11 } ] },
   nar: { name: '나이트로드', kind: 'rogue', main: 'LUK', sub: 'DEX+STR', base: -3, wc: 5,
     def: { mainExtra: 301, subA: 136, subB: 85, atk: 261, mastery: 60, boss: 24, inc: 0, selfCr: 50, selfCd: 100, etc: 0, cubeCr: 8, cubeCd: 20 },
-    skills: [ { n: '트스 (6발)', m: 225, hits: 6, rate: 100 / 60 } ] },
+    skills: [ { n: '트스 (6발)', m: 225, hits: 4.5, rate: 100 / 60 } ] },
   sha: { name: '섀도어', kind: 'rogue', main: 'LUK', sub: 'DEX+STR', base: -3, wc: 5,
     def: { mainExtra: 320, subA: 148, subB: 86, atk: 266, mastery: 60, boss: 24, inc: 0, selfCr: 0, selfCd: 0, etc: 0, cubeCr: 8, cubeCd: 0 },
     skills: [
@@ -191,7 +191,7 @@ const JOBS = {
 // 스탯 계산. buffed: 풀버프 여부 / extraMain, extraAtk: 비교용 증가분
 function stats(job, p, B, buffed, rb, d) {
   d = d || {};
-  const base = job.base + LEVEL * 5;
+  const base = job.base + (p.level > 0 ? p.level : LEVEL) * 5;
   let main = base + p.mainExtra, sub;
   if (job.kind === 'cap') sub = p.subA;
   else if (job.kind === 'vip') sub = 20 + p.subA;
@@ -289,6 +289,7 @@ function field(id, label, val, step, hint) {
 function buildForm() {
   const j = JOBS[S.job], p = S.p[S.job];
   let h = '';
+  h += field('f-level', '레벨', p.level != null ? p.level : 220, 1, '스탯 계산용');
   h += field('f-mainExtra', `${j.main} 추가값`, p.mainExtra, 1, '스탯창 ' + j.main + ' 뒤 +수치');
   if (j.kind === 'cap') h += field('f-subA', `${j.sub}`, p.subA, 1, '스탯창 값 그대로');
   if (j.kind === 'vip') h += field('f-subA', 'DEX 추가값', p.subA, 1, '스탯창 DEX 뒤 +수치');
@@ -333,7 +334,7 @@ function buildForm() {
 }
 function readForm() {
   const p = S.p[S.job], j = JOBS[S.job];
-  const map = { evDmg: 'f-evDmg', mainExtra: 'f-mainExtra', subA: 'f-subA', subB: 'f-subB', atk: 'f-atk', mastery: 'f-mastery', boss: 'f-boss', inc: 'f-inc', selfCr: 'f-selfCr', selfCd: 'f-selfCd', cubeCr: 'f-cubeCr', cubeCd: 'f-cubeCd', etc: 'f-etc' };
+  const map = { level: 'f-level', evDmg: 'f-evDmg', mainExtra: 'f-mainExtra', subA: 'f-subA', subB: 'f-subB', atk: 'f-atk', mastery: 'f-mastery', boss: 'f-boss', inc: 'f-inc', selfCr: 'f-selfCr', selfCd: 'f-selfCd', cubeCr: 'f-cubeCr', cubeCd: 'f-cubeCd', etc: 'f-etc' };
   for (const k in map) { const el = $(map[k]); if (el) p[k] = num(el.value); }
   if ($('wb')) p.wb = $('wb').checked ? 1 : 0;
   const g = S.g;
