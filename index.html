@@ -2,10 +2,10 @@
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>로나월드 스공 DPS 계산기</title>
 <meta name="claude:search" content="로나월드(메이플월드) 직업별 스탯공격력(스공)과 스킬별 DPS를 계산하는 웹 계산기. 직업을 고르고 스탯창 수치를 입력하면 풀버프 스공, 스킬 DPS, 추가 옵션 입력 시 증가율이 나온다. 메이플 스공 계산기와 비슷한 형태이고 모바일에서도 쓸 수 있다.">
-<style>:root,[data-theme=blue]{--bg:#e6f0ff;--fg:#14233f;--mut:#4a5d80;--card:#ffffff;--line:#c3d5f2;--ac:#1f6feb;--acbg:#dbe8ff;--in:#f4f8ff;--on:#fff;--head:#e0ecff}
-[data-theme=mint]{--bg:#e3f6ee;--fg:#12342a;--mut:#42675a;--card:#ffffff;--line:#bfe3d3;--ac:#0e9f6e;--acbg:#d3f1e4;--in:#f3fcf8;--on:#fff;--head:#d7f3e6}
-[data-theme=pink]{--bg:#fdebf3;--fg:#3b1a2b;--mut:#7d4e66;--card:#ffffff;--line:#f2c6da;--ac:#d6336c;--acbg:#fbd9e7;--in:#fff6fa;--on:#fff;--head:#fbdce9}
-[data-theme=night]{--bg:#0e1424;--fg:#eaf0ff;--mut:#a9b8da;--card:#18213a;--line:#2f3d63;--ac:#6cb2ff;--acbg:#223559;--in:#111a30;--on:#0b1426;--head:#1e2a48}
+<style>:root,[data-theme=blue]{--bg:#e6f0ff;--fg:#14233f;--mut:#2c3e63;--card:#ffffff;--line:#c3d5f2;--ac:#1f6feb;--acbg:#dbe8ff;--in:#f4f8ff;--on:#fff;--head:#e0ecff}
+[data-theme=mint]{--bg:#e3f6ee;--fg:#12342a;--mut:#244a3c;--card:#ffffff;--line:#bfe3d3;--ac:#0e9f6e;--acbg:#d3f1e4;--in:#f3fcf8;--on:#fff;--head:#d7f3e6}
+[data-theme=pink]{--bg:#fdebf3;--fg:#3b1a2b;--mut:#5a2c44;--card:#ffffff;--line:#f2c6da;--ac:#d6336c;--acbg:#fbd9e7;--in:#fff6fa;--on:#fff;--head:#fbdce9}
+[data-theme=night]{--bg:#0e1424;--fg:#eaf0ff;--mut:#d3ddf5;--card:#18213a;--line:#2f3d63;--ac:#6cb2ff;--acbg:#223559;--in:#111a30;--on:#0b1426;--head:#1e2a48}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
 main{max-width:1600px;width:100%;margin:0 auto;padding:28px 18px 64px}
@@ -19,7 +19,7 @@ details[open] summary{margin-bottom:12px}
 .jobs{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
 .job{border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:999px;padding:9px 20px;font:inherit;font-weight:600;cursor:pointer;min-width:84px}
 .job.on{background:var(--ac);color:var(--on);border-color:var(--ac)}
-.job.off{opacity:.45;cursor:default;font-weight:400}
+.job.off{opacity:.65;cursor:default;font-weight:400}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px 18px}
 .f{display:flex;flex-direction:column;gap:6px;font-size:15px;min-width:0}
 .f>span{color:var(--mut);font-weight:600}
@@ -69,6 +69,9 @@ header{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-
 .themes button{width:30px;height:30px;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 2px var(--line);cursor:pointer;padding:0}
 .themes button.on{box-shadow:0 0 0 3px var(--fg)}
 h1{color:var(--ac)}
+
+.f>span,.lab,.tbl th{color:var(--fg)}
+.f small,.sub,.mut{color:var(--mut)}
 </style></head><body>
 <main>
 <header>
