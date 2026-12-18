@@ -202,11 +202,13 @@ aside .f select{width:100%;text-align:left}
 .l2{display:block;font-size:13px;font-weight:600;color:var(--mut);line-height:1.3;margin-top:1px}
 .buf:has(.l2){align-items:flex-start}
 .buf:has(.l2) .chk{align-items:flex-start}
+
+.f.lock small{font-size:13px;font-weight:600;margin-top:1px}
 </style></head><body>
 <main>
 <header>
   <div><h1>로나월드 스공 · DPS 계산기</h1>
-  <p class="upd">최종 수정: 2026-12-18 16:31</p>
+  <p class="upd">최종 수정: 2026-12-18 16:34</p>
   <p class="mut">직업을 고르고 스탯창 수치를 입력하면 스공과 스킬별 DPS가 나옵니다. 입력칸의 숫자는 예시값입니다.</p>
   <p class="mut">입력한 값은 이 브라우저에 자동으로 저장됩니다. 브라우저 캐시·사이트 데이터를 지우거나 다른 기기, 다른 브라우저에서 열면 기본값으로 돌아갑니다. 기본값으로 초기화 버튼을 누르면 모든 값이 처음 기본값으로 돌아갑니다.</p></div>
   <div class="right">
@@ -319,7 +321,7 @@ const JOBS = {
       { n: '새비지 (7타)', m: 180, hits: 7, rate: 100 / 60 },
       { n: '부스 1타', m: 500, hits: 1, rate: 90 / 60 },
       { n: '부스', pn: '부스', pick: [2, 3, 4], m: 500, hits: 2, rate: 90 / 60 } ] },
-  bow: { name: '보우마스터', etcItems: [{ n: '집중', v: 17.34 }], kind: 'cap', buff: { bunno: 0 }, main: 'DEX', sub: 'STR', base: 18, wc: 5,
+  bow: { name: '보우마스터', etcItems: [{ n: '집중', v: 17.34, note: '1분 기준' }], kind: 'cap', buff: { bunno: 0 }, main: 'DEX', sub: 'STR', base: 18, wc: 5,
     def: { mainExtra: 368, subA: 155, atk: 306, mastery: 90, boss: 24, inc: 0, selfCr: 40, selfCd: 100, etc: 17.34, cubeCr: 8, cubeCd: 15 },
     skills: [ { n: '폭시', m: 100, hits: 1, rate: 500 / 60 } ] },
   sin: { name: '신궁', kind: 'cap', wbText: '스트레이프 초당 100/60, 미사용 90/60', main: 'DEX', sub: 'STR', base: 18, wc: 5,
@@ -478,7 +480,7 @@ function buildForm() {
   if (j.evan) a += field('f-evDmg', '드래곤 퓨리 (데미지 증가)', j.def.evDmg, 1, undefined, true, j.def.evDmg + '%');
   if (j.etcItems) {
     const parts = (p.etcParts && p.etcParts.length === j.etcItems.length) ? p.etcParts : j.etcItems.map(x => x.v);
-    j.etcItems.forEach((x, i) => { a += field('f-etc' + i, x.n, x.v, 1, undefined, true, `(${atkName(S.job)} +${x.v})`); });
+    j.etcItems.forEach((x, i) => { a += field('f-etc' + i, x.n, x.v, 1, x.note, true, `(${atkName(S.job)} +${x.v})`); });
   } else a += !j.def.etc ? `<input id="f-etc" type="hidden" value="0">` : field('f-etc', '기타 버프', j.def.etc, 1, undefined, true, `(${atkName(S.job)} +${j.def.etc})`);
   $('adv').innerHTML = a;
   $('spec-form').innerHTML = field('f-boss', '보스 공격력 (%)', p.boss, 0.1) + field('f-cubeCr', '큐브 크확 합 (%)', p.cubeCr, 1) + field('f-cubeCd', '큐브 크뎀 합 (%)', p.cubeCd, 1);
