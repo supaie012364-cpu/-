@@ -213,7 +213,7 @@ aside .f select{width:100%;text-align:left}
 <main>
 <header>
   <div><h1>로나월드 스공 · DPS 계산기</h1>
-  <p class="upd">최종 수정: 2026-12-18 17:06</p>
+  <p class="upd">최종 수정: 2026-12-18 17:10</p>
   <p class="mut">직업을 고르고 스탯창 수치를 입력하면 스공과 스킬별 DPS가 나옵니다. 입력칸의 숫자는 예시값입니다.</p>
   <p class="mut">입력한 값은 이 브라우저에 자동으로 저장됩니다. 브라우저 캐시·사이트 데이터를 지우거나 다른 기기, 다른 브라우저에서 열면 기본값으로 돌아갑니다. 기본값으로 초기화 버튼을 누르면 모든 값이 처음 기본값으로 돌아갑니다.</p></div>
   <div class="right">
@@ -318,9 +318,9 @@ const JOBS = {
     skills: [
       { n: '데몰 (8타)', m: 900, hits: 8, rate: 26 / 60, xatk: 30 },
       { n: '피스트 총합 (1~6타)', m: 300, hits: 10, rate: 0.33, xatk: 20, rbMul: 1, cap: 599999, parts: [{ w: 4 }, { w: 2, cap: 1 }, { w: 4, cap: 1 }] },
-      { n: '드스 1타 (2배 적용)', m: 810, hits: 2, rate: 1.11, xatk: 20, rbMul: 1 },
-      { n: '드스 1타 (2배 미적용)', m: 810, hits: 1, rate: 1.11, xatk: 20, rbMul: 1 },
-      { n: '드스', pn: '드스', pick: [3, 4, 5, 6], m: 810, hits: 3, rate: 1.11, xatk: 20, rbMul: 1 } ] },
+      { n: '드스 1타 (2배 적용) / 2타 동일', m: 810, hits: 2, rate: 1.11, xatk: 20, rbMul: 1 },
+      { n: '드스', pn: '드스', pick: [3, 4, 5, 6], m: 810, hits: 3, rate: 1.11, xatk: 20, rbMul: 1 },
+      { n: '피스트 + 드스 1타겟', combo: [1, 2], rate: 0.33 } ] },
   nar: { name: '나이트로드', kind: 'rogue', main: 'LUK', sub: 'DEX+STR', base: -3, wc: 5,
     def: { mainExtra: 301, subA: 136, subB: 85, atk: 261, mastery: 60, boss: 24, inc: 0, selfCr: 50, selfCd: 100, etc: 0, cubeCr: 8, cubeCd: 20 },
     skills: [ { n: '트스 (6발)', m: 225, hits: 4.5, rate: 100 / 60 } ] },
@@ -446,6 +446,7 @@ let S = freshS();
 
 function load(st) {
   if (st && st.v === 7 && st.job && JOBS[st.job]) S = Object.assign(S, st);
+  if (!S.mv1) { S.mv1 = 1; const sk = S.sk && S.sk.vip, pk = S.pk && S.pk.vip; if (sk) { if (sk[4]) sk[3] = sk[4]; else delete sk[3]; delete sk[4]; } if (pk) { if (pk[4]) pk[3] = pk[4]; delete pk[4]; } if (S.skill >= 3) S.skill = S.job === 'vip' ? 3 : S.skill; }
   S.g = Object.assign({}, GLOBAL_DEF, S.g); S.g.letter = GLOBAL_DEF.letter;
   S.add = Object.assign({ cr: 0, cd: 0, main: 0, atk: 0 }, S.add || {});
   jobIds.forEach(j => { S.p[j] = Object.assign({}, JOBS[j].def, S.p[j] || {}); if (JOBS[j].wbText) S.p[j].wb = 1; ['mastery', 'selfCr', 'selfCd', 'inc', 'evDmg', 'etc'].forEach(k => { if (JOBS[j].def[k] != null) S.p[j][k] = JOBS[j].def[k]; }); delete S.p[j].etcParts; S.bf[j] = Object.assign({}, BF_DEF, JOBS[j].buff || {}, S.bf[j] || {}); });
@@ -459,6 +460,11 @@ function buffs() {
   const b = S.bf[S.job];
   const ev = JOBS[S.job].evan, food = g.horn || g.pink;
   return { horn: g.horn ? (ev ? 40 : 30) : 0, pink: g.pink ? (ev ? 45 : 35) : 0, noRb: !!food, meyong: 1 + g.meyong / 100, yeongme: g.yeongme ? 1.04 : 1, rb: +b.rb, dalgi: food || !g.on_dalgi ? 0 : +b.dalgi, sangdal: g.on_sangdal ? +b.sangdal : 0, bunno: g.on_bunno && !JOBS[S.job].bunnoOff ? +b.bunno : 0, cookie: g.on_cookie ? +b.cookie : 0 };
+}
+function SR(sks, j, p, o, B, sk, c, dd) {
+  if (!sk.combo) return skillRow(j, p, o, B, sk, c, dd);
+  const A = skillRow(j, p, o, B, sks[sk.combo[0]], c, dd), D = skillRow(j, p, o, B, sks[sk.combo[1]], c, dd), one = A.one + D.one;
+  return { cr: A.cr, cd: A.cd, one, dps: one * sk.rate, rate: sk.rate };
 }
 function skillsOf(j) {
   const ov = S.sk[j] || {};
@@ -506,6 +512,7 @@ function buildForm() {
   let t = '<table class="tbl"><tr><th>스킬</th><th>배율 (%)</th><th>타수</th><th>초당 횟수</th><th>추가 (%)</th></tr>';
   sks.forEach((s, i) => {
     const r = typeof s.rate === 'function' ? s.rate(p) : s.rate;
+    if (s.combo) { t += `<tr><td>${s.n}</td><td colspan="4" class="mut">피스트 + 드스 1타(2배 적용) 합산 · 초당 ${r}회</td></tr>`; return; }
     t += `<tr><td>${s.n}</td><td><input class="sk" data-i="${i}" data-k="m" type="number" step="1" value="${s.m}"></td>
       <td>${s.pick ? `<span class="mut">${s.hits} (선택)</span>` : s.hitsMin != null ? `<input class="sk" data-i="${i}" data-k="hits" type="number" step="0.1" value="${s.hits}" title="최대 스공 기준 타수"><input class="sk" data-i="${i}" data-k="hitsMin" type="number" step="0.1" value="${s.hitsMin}" title="최소 스공 기준 타수" style="margin-top:6px">` : `<input class="sk" data-i="${i}" data-k="hits" type="number" step="${s.hits % 1 ? 0.1 : 1}" value="${s.hits}">`}</td>
       <td>${s.snipe ? '<span class="mut">사이클</span>' : typeof s.rate === 'function' ? `<span class="mut">${r.toFixed(3)}</span>` : `<input class="sk" data-i="${i}" data-k="rate" data-def="${(+r).toFixed(5)}" type="number" step="0.01" value="${(+r).toFixed(5)}">`}</td>
@@ -570,7 +577,7 @@ function render() {
     const title = sk.pick ? `${sk.pn} <select class="pk" data-i="${si}">${sk.pick.map(n => `<option value="${n}"${n === sk.sel ? ' selected' : ''}>${n}타</option>`).join('')}</select>` : sk.n;
     conds.forEach(([c, nm0], ci) => {
       const nm = (j.condNames || {})[c] || nm0;
-      const r = skillRow(j, p, o, B, sk, c);
+      const r = SR(sks, j, p, o, B, sk, c);
       h += `<tr class="${ci === 0 ? 'first' : ''}">` + (ci === 0 ? `<td class="skn" rowspan="${conds.length}">${title}</td>` : '') +
         `<td>${nm}</td><td>${c === 'nocrit' ? '-' : pct(r.cr)}</td><td>${c === 'nocrit' ? '-' : '+' + pct(r.cd)}</td><td>${fmt(r.one)}</td><td><b>${fmt(r.dps)}</b></td></tr>`;
     });
@@ -582,13 +589,13 @@ function render() {
   const cname = ([c, n0]) => (j.condNames || {})[c] || n0;
   const ad = S.add;
   const items = [[`크확 +${ad.cr}%`, { cr: ad.cr }], [`크뎀 +${ad.cd}%`, { cd: ad.cd }], [`${j.main} +${ad.main}`, { main: ad.main }], [`${atkName(S.job)} +${ad.atk}`, { atk: ad.atk }], ['전부 합산', { cr: ad.cr, cd: ad.cd, main: ad.main, atk: ad.atk }]];
-  const base = cc.map(([c]) => skillRow(j, p, o, B, sk, c).dps);
+  const base = cc.map(([c]) => SR(sks, j, p, o, B, sk, c).dps);
   let c = '<table class="tbl cmp-tbl"><tr><th>추가 옵션</th>' + cc.map(x => `<th colspan="2" class="grp">${cname(x)}</th>`).join('') + '</tr>' +
     '<tr><th></th>' + cc.map(() => '<th>DPS</th><th>증가율</th>').join('') + '</tr>' +
     '<tr><td>현재</td>' + base.map(b => `<td>${fmt(b)}</td><td>-</td>`).join('') + '</tr>';
   items.forEach(([n, d]) => {
     const dd = { cr: d.cr || 0, cd: d.cd || 0, main: d.main || 0, atk: d.atk || 0 };
-    c += `<tr><td>${n}</td>` + cc.map(([cd_], i) => { const r = skillRow(j, p, o, B, sk, cd_, dd).dps; return `<td>${fmt(r)}</td><td><b>+${((r / base[i] - 1) * 100).toFixed(2)}%</b></td>`; }).join('') + '</tr>';
+    c += `<tr><td>${n}</td>` + cc.map(([cd_], i) => { const r = SR(sks, j, p, o, B, sk, cd_, dd).dps; return `<td>${fmt(r)}</td><td><b>+${((r / base[i] - 1) * 100).toFixed(2)}%</b></td>`; }).join('') + '</tr>';
   });
   const zero = !(ad.cr || ad.cd || ad.main || ad.atk);
   $('cmp').innerHTML = c + '</table>' + (zero ? '<p class="mut">아래 칸에 추가할 옵션 수치를 입력하면 증가율이 계산됩니다.</p>' : '');
