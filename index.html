@@ -160,21 +160,21 @@ const JOBS = {
       { n: '드스 4타', m: 810, hits: 4, rate: 1.11 },
       { n: '드스 5타', m: 810, hits: 5, rate: 1.11 },
       { n: '드스 6타', m: 810, hits: 6, rate: 1.11 } ] },
-  nar: { name: '나로', kind: 'rogue', main: 'LUK', sub: 'DEX+STR', base: -3, wc: 5,
+  nar: { name: '나이트로드', kind: 'rogue', main: 'LUK', sub: 'DEX+STR', base: -3, wc: 5,
     def: { mainExtra: 301, subA: 136, subB: 85, atk: 261, mastery: 60, boss: 24, inc: 0, selfCr: 50, selfCd: 100, etc: 0, cubeCr: 8, cubeCd: 20 },
     skills: [ { n: '트스 (6발)', m: 225, hits: 6, rate: 100 / 60 } ] },
-  sha: { name: '섀도', kind: 'rogue', main: 'LUK', sub: 'DEX+STR', base: -3, wc: 5,
+  sha: { name: '섀도어', kind: 'rogue', main: 'LUK', sub: 'DEX+STR', base: -3, wc: 5,
     def: { mainExtra: 320, subA: 148, subB: 86, atk: 266, mastery: 60, boss: 24, inc: 0, selfCr: 0, selfCd: 0, etc: 0, cubeCr: 8, cubeCd: 0 },
     skills: [
       { n: '새비지 (7타)', m: 180, hits: 7, rate: 100 / 60 },
       { n: '부스 (2타)', m: 500, hits: 2, rate: 90 / 60 } ] },
-  bow: { name: '보마', kind: 'cap', buff: { dalgi: 35, bunno: 0 }, main: 'DEX', sub: 'STR', base: 18, wc: 5,
+  bow: { name: '보우마스터', kind: 'cap', buff: { dalgi: 35, bunno: 0 }, main: 'DEX', sub: 'STR', base: 18, wc: 5,
     def: { mainExtra: 368, subA: 155, atk: 306, mastery: 90, boss: 24, inc: 0, selfCr: 40, selfCd: 100, etc: 17.34, cubeCr: 8, cubeCd: 15 },
     skills: [ { n: '폭시', m: 100, hits: 1, rate: 500 / 60 } ] },
   sin: { name: '신궁', kind: 'cap', main: 'DEX', sub: 'STR', base: 18, wc: 5,
     def: { mainExtra: 256, subA: 116, atk: 280, mastery: 90, boss: 24, inc: 0, selfCr: 40, selfCd: 100, etc: 0, cubeCr: 8, cubeCd: 0 },
     skills: [ { n: '스트 (4발)', m: 130, hits: 4, rate: 100 / 60 } ] },
-  dk: { name: '닼나', kind: 'cap', wbText: '버스터 초당 69/60, 미사용 61/60', buff: { bunno: 0 }, main: 'STR', sub: 'DEX', base: 18, wc: 5,
+  dk: { name: '다크나이트', kind: 'cap', wbText: '버스터 초당 69/60, 미사용 61/60', buff: { bunno: 0 }, main: 'STR', sub: 'DEX', base: 18, wc: 5,
     def: { mainExtra: 338, subA: 196, atk: 317, mastery: 80, boss: 24, inc: 140, selfCr: 0, selfCd: 0, etc: 27, cubeCr: 8, cubeCd: 20, wb: 1 },
     skills: [
       { n: '버스터 단일타겟 (3타, +8%)', m: 170, hits: 3, rate: p => p.wb ? 69 / 60 : 61 / 60, bonus: 8 },
@@ -389,7 +389,7 @@ function init() {
   if (window.claude?.hot?.ready) window.claude.hot.ready(d => start(d)); else start(null);
 }
 function fill() {
-  $('jobs').innerHTML = jobIds.map(j => `<button class="job" data-j="${j}">${JOBS[j].name}</button>`).join('') + '<button class="job off" disabled>아란 (준비중)</button><button class="job off" disabled>듀블 (준비중)</button>';
+  $('jobs').innerHTML = jobIds.map(j => `<button class="job" data-j="${j}">${JOBS[j].name}</button>`).join('') + '<button class="job off" disabled>아란 (준비중)</button><button class="job off" disabled>듀얼블레이더 (준비중)</button>';
   const g = S.g;
   $('ovr').checked = g.ovr; $('ovCr').value = g.ovCr; $('ovCd').value = g.ovCd; $('halo').checked = g.halo; $('yeongme').checked = g.yeongme; $('meyong').value = g.meyong;
   $('letterOn').checked = g.letterOn; $('letter').value = g.letter;
