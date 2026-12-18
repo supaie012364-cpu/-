@@ -86,10 +86,11 @@ input,select,button{font-weight:600}
 <main>
 <header>
   <div><h1>로나월드 스공 · DPS 계산기</h1>
-  <p class="mut">직업을 고르고 스탯창 수치를 입력하면 스공과 스킬별 DPS가 나옵니다. 입력칸의 숫자는 예시값입니다.</p></div>
+  <p class="mut">직업을 고르고 스탯창 수치를 입력하면 스공과 스킬별 DPS가 나옵니다. 입력칸의 숫자는 예시값입니다.</p>
+  <p class="mut">입력한 값은 이 브라우저에 자동으로 저장됩니다. 브라우저 캐시·사이트 데이터를 지우거나 다른 기기, 다른 브라우저에서 열면 기본값으로 돌아갑니다. 초기화 버튼을 누르면 모든 값이 처음 기본값으로 돌아갑니다.</p></div>
   <div class="right">
     <div class="themes"><span>테마</span><button data-t="blue" title="블루" style="background:#1f6feb"></button><button data-t="mint" title="민트" style="background:#0e9f6e"></button><button data-t="pink" title="핑크" style="background:#d6336c"></button><button data-t="night" title="나이트" style="background:#18213a"></button></div>
-  <div class="tools"><button id="btn-savedef" type="button">내 기본값으로 저장</button><button id="btn-reset" type="button">초기화</button><button id="btn-factory" type="button">처음 기본값으로</button></div>
+  <div class="tools"><button id="btn-reset" type="button">초기화</button></div>
   <div id="tool-msg" class="mut" role="status"></div>
   </div>
 </header>
@@ -295,7 +296,6 @@ const BF_DEF = { rb: 30, dalgi: 20, sangdal: 20, bunno: 12, cookie: 12 };
 const atkName = j => JOBS[j].atkName || '공격력';
 const freshS = () => ({ v: 7, job: 'cap', cond: 'rb', skill: 0, pk: {}, bf: {}, add: { cr: 0, cd: 0, main: 0, atk: 0 }, g: { ...GLOBAL_DEF }, p: {}, sk: {} });
 let S = freshS();
-const MYDEF = 'rona-mydef7';
 
 function load(st) {
   if (st && st.v === 7 && st.job && JOBS[st.job]) S = Object.assign(S, st);
@@ -470,27 +470,14 @@ document.addEventListener('change', e => { if (e.target.id === 'cmp-skill' || e.
   document.querySelectorAll('.themes button').forEach(b => b.addEventListener('click', () => { apply(b.dataset.t); try { localStorage.setItem('rona-theme', b.dataset.t); } catch (e) {} }));
 })();
 
-// 내 기본값 저장 / 초기화 (이 브라우저에만 저장됨)
+// 초기화 (처음 기본값으로)
 (function () {
-  const msg = t => { const el = $('tool-msg'); el.textContent = t; clearTimeout(msg.t); msg.t = setTimeout(() => { el.textContent = ''; }, 3500); };
-  const armed = {};
-  const twice = (btn, label, fn) => btn.addEventListener('click', () => {
-    if (armed[btn.id]) { clearTimeout(armed[btn.id]); armed[btn.id] = 0; btn.textContent = label; fn(); return; }
-    btn.textContent = '한 번 더 누르면 실행';
-    armed[btn.id] = setTimeout(() => { armed[btn.id] = 0; btn.textContent = label; }, 3000);
-  });
-  $('btn-savedef').addEventListener('click', () => {
-    readForm();
-    try { localStorage.setItem(MYDEF, JSON.stringify(S)); msg('현재 값을 내 기본값으로 저장했습니다. (이 브라우저에만 저장)'); } catch (e) { msg('이 환경에서는 저장할 수 없습니다.'); }
-  });
-  twice($('btn-reset'), '초기화', () => {
-    let my = null; try { my = JSON.parse(localStorage.getItem(MYDEF) || 'null'); } catch (e) {}
-    S = freshS(); load(my && my.v === 7 ? my : null); fill();
-    msg(my && my.v === 7 ? '내 기본값으로 돌아갔습니다.' : '처음 기본값으로 돌아갔습니다.');
-  });
-  twice($('btn-factory'), '처음 기본값으로', () => {
-    try { localStorage.removeItem(MYDEF); } catch (e) {}
-    S = freshS(); load(null); fill(); msg('처음 기본값으로 돌아갔습니다. 저장해 둔 내 기본값은 삭제했습니다.');
+  const btn = $('btn-reset'); let t = 0;
+  const msg = s => { const el = $('tool-msg'); el.textContent = s; clearTimeout(msg.t); msg.t = setTimeout(() => { el.textContent = ''; }, 3500); };
+  btn.addEventListener('click', () => {
+    if (t) { clearTimeout(t); t = 0; btn.textContent = '초기화'; S = freshS(); load(null); fill(); msg('처음 기본값으로 돌아갔습니다.'); return; }
+    btn.textContent = '한 번 더 누르면 초기화';
+    t = setTimeout(() => { t = 0; btn.textContent = '초기화'; }, 3000);
   });
 })();
 
