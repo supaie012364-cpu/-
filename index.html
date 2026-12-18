@@ -184,6 +184,13 @@ aside .f select{width:100%;text-align:left}
 .f.lock input,.buf input[readonly]{border:0!important;background:transparent!important;box-shadow:none!important;outline:none!important;pointer-events:none;opacity:1!important;cursor:default;padding:0 2px!important;font-weight:700;color:var(--fg);height:auto!important;min-height:0}
 .f.lock input{text-align:right}
 .buf input[readonly]{width:52px}
+
+/* 값은 라벨 바로 옆에 붙이기, 레터링 수치 잠금 */
+.buf{justify-content:flex-start!important;gap:6px!important}
+.buf1{max-width:none!important}
+.buf input[readonly]{width:auto!important;min-width:0;max-width:60px;field-sizing:content}
+.chkrow .inl input[readonly]{border:0!important;background:transparent!important;box-shadow:none!important;outline:none!important;pointer-events:none;padding:0 2px!important;width:44px;height:auto!important;font-weight:700;text-align:left}
+.buf input[readonly]{width:48px!important;text-align:left!important;max-width:none}
 </style></head><body>
 <main>
 <header>
@@ -227,7 +234,7 @@ aside .f select{width:100%;text-align:left}
     <div class="buf"><label class="chk"><input id="on-cookie" type="checkbox" checked> 쿠키</label><input id="g-cookie" type="number" readonly tabindex="-1"></div>
   </div>
   <label class="chk"><input id="yeongme" type="checkbox" checked> 영메 (<span id="lbl-ym">공격력</span> ×1.04)</label>
-  <div class="chkrow"><label class="chk"><input id="letterOn" type="checkbox"> 레터링 적용</label><label class="inl"><span>데미지 (%)</span><input id="letter" type="number" value="5"></label></div>
+  <div class="chkrow"><label class="chk"><input id="letterOn" type="checkbox"> 레터링 적용</label><label class="inl"><span>데미지 (%)</span><input id="letter" type="number" value="5" readonly tabindex="-1"></label></div>
   <div class="buf buf1"><label class="chk"><input id="on-dalgi" type="checkbox" checked> 딸기우유</label><input id="g-dalgi" type="number" readonly tabindex="-1"></div>
   <label class="chk"><input id="horn" type="checkbox"> <span id="lbl-horn">혼테일 버프</span></label>
   <label class="chk"><input id="pink" type="checkbox"> <span id="lbl-pink">핑크빈 버프</span></label>
@@ -410,7 +417,7 @@ let S = freshS();
 
 function load(st) {
   if (st && st.v === 7 && st.job && JOBS[st.job]) S = Object.assign(S, st);
-  S.g = Object.assign({}, GLOBAL_DEF, S.g);
+  S.g = Object.assign({}, GLOBAL_DEF, S.g); S.g.letter = GLOBAL_DEF.letter;
   S.add = Object.assign({ cr: 0, cd: 0, main: 0, atk: 0 }, S.add || {});
   jobIds.forEach(j => { S.p[j] = Object.assign({}, JOBS[j].def, S.p[j] || {}); if (JOBS[j].wbText) S.p[j].wb = 1; ['mastery', 'selfCr', 'selfCd', 'inc', 'evDmg', 'etc'].forEach(k => { if (JOBS[j].def[k] != null) S.p[j][k] = JOBS[j].def[k]; }); delete S.p[j].etcParts; S.bf[j] = Object.assign({}, BF_DEF, JOBS[j].buff || {}, S.bf[j] || {}); });
 }
