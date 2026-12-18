@@ -213,7 +213,7 @@ aside .f select{width:100%;text-align:left}
 <main>
 <header>
   <div><h1>로나월드 스공 · DPS 계산기</h1>
-  <p class="upd">최종 수정: 2026-12-18 16:56</p>
+  <p class="upd">최종 수정: 2026-12-18 17:02</p>
   <p class="mut">직업을 고르고 스탯창 수치를 입력하면 스공과 스킬별 DPS가 나옵니다. 입력칸의 숫자는 예시값입니다.</p>
   <p class="mut">입력한 값은 이 브라우저에 자동으로 저장됩니다. 브라우저 캐시·사이트 데이터를 지우거나 다른 기기, 다른 브라우저에서 열면 기본값으로 돌아갑니다. 기본값으로 초기화 버튼을 누르면 모든 값이 처음 기본값으로 돌아갑니다.</p></div>
   <div class="right">
@@ -314,7 +314,7 @@ const JOBS = {
       { n: '래피드', m: 200, hits: 1, rate: 500 / 60 } ] },
   vip: { name: '바이퍼', etcItems: [{ n: '에너지차지', v: 20 }], kind: 'vip', main: 'STR', sub: 'DEX', base: 2, wc: 5,
     def: { mainExtra: 281, subA: 116, atk: 264, mastery: 60, boss: 24, inc: 0, selfCr: 30, selfCd: 80, etc: 20, cubeCr: 8, cubeCd: 15 },
-    skillAtk: [{ n: '슈퍼트랜스폼', v: 30, note: '데몰리션만 적용' }, { n: '트랜스폼', v: 20, note: '피스트·드스만 적용' }],
+    fullAtk: 30, fullAtkName: '슈트폼', skillAtk: [{ n: '슈퍼트랜스폼', v: 30, note: '데몰리션만 적용' }, { n: '트랜스폼', v: 20, note: '피스트·드스만 적용' }],
     skills: [
       { n: '데몰 (8타)', m: 900, hits: 8, rate: 26 / 60, xatk: 30 },
       { n: '피스트 총합 (1~6타)', m: 300, hits: 10, rate: 0.33, xatk: 20 },
@@ -416,7 +416,8 @@ function skillRow(job, p, o, B, sk, cond, d) {
 }
 
 function overview(job, p, B) {
-  const cur = stats(job, p, B, false, false, null, true), full = stats(job, p, B, true, false, null, true), rb = stats(job, p, B, true, true, null, true);
+  const fd = { xatk: job.fullAtk || 0 };
+  const cur = stats(job, p, B, false, false, null, true), full = stats(job, p, B, true, false, fd, true), rb = stats(job, p, B, true, true, fd, true);
   return { cur, full, rb,
     perAtk: (cur.main * cur.wc + cur.sub) / 100, perMain: cur.wc * cur.atk / 100, perSub: cur.atk / 100,
     fAtk: (full.main * full.wc + full.sub) / 100, fMain: full.wc * full.atk / 100, fSub: full.atk / 100 };
@@ -549,7 +550,7 @@ function render() {
   const j = JOBS[S.job], p = S.p[S.job], B = buffs(), o = { ovr: S.g.ovr, ovCr: S.g.ovCr, ovCd: S.g.ovCd, halo: S.g.halo, letterOn: S.g.letterOn, letter: S.g.letter };
   const ov = overview(j, p, B);
   $('ov').innerHTML = [
-    ['버프 적용 전 스공', ov.cur], ['풀버프 스공', ov.full], ['풀버프 + 렌보', ov.rb]
+    ['버프 적용 전 스공', ov.cur], ['풀버프 스공' + (j.fullAtk ? ` (${j.fullAtkName} +${j.fullAtk})` : ''), ov.full], ['풀버프 + 렌보' + (j.fullAtk ? ` (${j.fullAtkName} +${j.fullAtk})` : ''), ov.rb]
   ].map(([t, s]) => `<div class="card"><div class="lab">${t}</div><div class="big">${fmt(s.max)}</div><div class="sub">최소 ${fmt(s.min)}</div><div class="sub">${j.main} ${fmt(s.main)} · ${atkName(S.job) === '마력' ? '마력' : '공'} ${fmt(s.atk)}</div></div>`).join('');
   const nm = atkName(S.job), f2 = x => x.toFixed(2);
   $('eff').innerHTML = `<b>스탯당 스공 증가량</b> (최대 스공 기준)<br>버프 적용 전: ${nm} 1당 <b>+${f2(ov.perAtk)}</b> · ${j.main} 1당 <b>+${f2(ov.perMain)}</b> · 부스탯 1당 <b>+${f2(ov.perSub)}</b><br>풀버프 (렌보 제외): ${nm} 1당 <b>+${f2(ov.fAtk)}</b> · ${j.main} 1당 <b>+${f2(ov.fMain)}</b> · 부스탯 1당 <b>+${f2(ov.fSub)}</b>`;
