@@ -163,6 +163,8 @@ body{background:var(--bgi,var(--bg));background-attachment:fixed;min-height:100v
 /* 선택창(메용)은 좁은 칸에 넣지 않고 전체 폭 사용 */
 aside .f:has(select){grid-template-columns:minmax(0,1fr);gap:4px}
 aside .f select{width:100%;text-align:left}
+
+.f.lock input{opacity:.75;cursor:not-allowed}
 </style></head><body>
 <main>
 <header>
@@ -297,7 +299,7 @@ const JOBS = {
     def: { mainExtra: 367, subA: 168, atk: 464, mastery: 90, boss: 24, inc: 20, selfCr: 30, selfCd: 50, etc: 15, cubeCr: 8, cubeCd: 20, evDmg: 10 },
     skills: [ { n: '일루전 (4타)', m: 140, hits: 4, rate: 68 / 60 } ] }
   ,dbl: { name: '듀얼블레이더', unfinished: true, kind: 'rogue', main: 'LUK', sub: 'DEX+STR', base: -3, wc: 3.6, weapons: true,
-    sharpCr: 0, sharpCd: 0, hideConds: ['sharp'], selfLabel: '쏜즈', condNames: { base: '쏜즈', rb: '쏜즈+렌보' },
+    sharpCr: 0, sharpCd: 0, lockSelf: true, hideConds: ['sharp'], selfLabel: '쏜즈', condNames: { base: '쏜즈', rb: '쏜즈+렌보' },
     def: { mainExtra: 354, subA: 154, subB: 103, atk: 393, mastery: 60, dagger: 0.614, blade: 0.441, boss: 24, inc: 60, selfCr: 35, selfCd: 350, etc: 0, cubeCr: 8, cubeCd: 15 },
     skills: [
       { n: '사슬 (1타)', m: 250, hits: 2, rate: 1 },
@@ -391,7 +393,7 @@ function load(st) {
   if (st && st.v === 7 && st.job && JOBS[st.job]) S = Object.assign(S, st);
   S.g = Object.assign({}, GLOBAL_DEF, S.g);
   S.add = Object.assign({ cr: 0, cd: 0, main: 0, atk: 0 }, S.add || {});
-  jobIds.forEach(j => { S.p[j] = Object.assign({}, JOBS[j].def, S.p[j] || {}); if (JOBS[j].wbText) S.p[j].wb = 1; S.bf[j] = Object.assign({}, BF_DEF, JOBS[j].buff || {}, S.bf[j] || {}); });
+  jobIds.forEach(j => { S.p[j] = Object.assign({}, JOBS[j].def, S.p[j] || {}); if (JOBS[j].wbText) S.p[j].wb = 1; if (JOBS[j].lockSelf) { S.p[j].selfCr = JOBS[j].def.selfCr; S.p[j].selfCd = JOBS[j].def.selfCd; } S.bf[j] = Object.assign({}, BF_DEF, JOBS[j].buff || {}, S.bf[j] || {}); });
 }
 function save() {
   try { window.claude?.hot?.snapshot(() => S); } catch (e) {}
@@ -414,8 +416,8 @@ function skillsOf(j) {
 }
 const num = v => { const x = parseFloat(v); return isNaN(x) ? 0 : x; };
 
-function field(id, label, val, step, hint) {
-  return `<label class="f"><span>${label}</span><input id="${id}" type="number" inputmode="decimal" step="${step || 1}" value="${val === 0 ? '' : val}" placeholder="0">${hint ? `<small>${hint}</small>` : ''}</label>`;
+function field(id, label, val, step, hint, locked) {
+  return `<label class="f${locked ? ' lock' : ''}"><span>${label}${locked ? ' 🔒' : ''}</span><input id="${id}"${locked ? ' readonly tabindex="-1"' : ''} type="number" inputmode="decimal" step="${step || 1}" value="${val === 0 ? '' : val}" placeholder="0">${hint ? `<small>${hint}</small>` : ''}</label>`;
 }
 function buildForm() {
   const j = JOBS[S.job], p = S.p[S.job];
@@ -432,8 +434,8 @@ function buildForm() {
   let a = '';
   a += field('f-mastery', '숙련도 (%)', p.mastery, 1);
   a += field('f-boss', '보스 공격력 (%)', p.boss, 0.1);
-  a += field('f-selfCr', (j.selfLabel || '자체') + ' 크확 (%)', p.selfCr, 1);
-  a += field('f-selfCd', (j.selfLabel || '자체') + ' 크뎀 (%)', p.selfCd, 1);
+  a += field('f-selfCr', (j.selfLabel || '자체') + ' 크확 (%)', j.lockSelf ? j.def.selfCr : p.selfCr, 1, undefined, !!j.lockSelf);
+  a += field('f-selfCd', (j.selfLabel || '자체') + ' 크뎀 (%)', j.lockSelf ? j.def.selfCd : p.selfCd, 1, undefined, !!j.lockSelf);
   a += field('f-cubeCr', '큐브 크확 합 (%)', p.cubeCr, 1);
   a += field('f-cubeCd', '큐브 크뎀 합 (%)', p.cubeCd, 1);
   a += field('f-inc', j.incName || '데미지 증가 (%)', p.inc, 1, j.incHint);
@@ -482,6 +484,7 @@ function readForm() {
   ['rb', 'dalgi', 'sangdal', 'bunno', 'cookie'].forEach(k => S.bf[S.job][k] = num($('g-' + k).value));
   g.target = num($('target').value);
   S.add = { cr: num($('add-cr').value), cd: num($('add-cd').value), main: num($('add-main').value), atk: num($('add-atk').value) }; S.skill = +$('cmp-skill').value || 0;
+  if (JOBS[S.job].lockSelf) { S.p[S.job].selfCr = JOBS[S.job].def.selfCr; S.p[S.job].selfCd = JOBS[S.job].def.selfCd; }
   S.sk[S.job] = S.sk[S.job] || {};
   document.querySelectorAll('.sk').forEach(el => {
     const i = el.dataset.i; if (el.dataset.def && el.value === el.dataset.def && !(S.sk[S.job][i] && S.sk[S.job][i].rate != null)) return;
