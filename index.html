@@ -2,48 +2,49 @@
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>로나월드 스공 DPS 계산기</title>
 <meta name="claude:search" content="로나월드(메이플월드) 직업별 스탯공격력(스공)과 스킬별 DPS를 계산하는 웹 계산기. 직업을 고르고 스탯창 수치를 입력하면 풀버프 스공, 스킬 DPS, 추가 옵션 입력 시 증가율이 나온다. 메이플 스공 계산기와 비슷한 형태이고 모바일에서도 쓸 수 있다.">
-<style>:root{--bg:#f4f3ee;--fg:#1c1c1a;--mut:#66655e;--card:#fff;--line:#d9d6cb;--ac:#2a6a4a;--acbg:#e3f0e8;--in:#faf9f5}
-@media(prefers-color-scheme:dark){:root{--bg:#161614;--fg:#ecebe6;--mut:#a3a29a;--card:#21211f;--line:#3a3a36;--ac:#7fc9a1;--acbg:#26352d;--in:#181816}}
+<style>:root,[data-theme=blue]{--bg:#e6f0ff;--fg:#14233f;--mut:#4a5d80;--card:#ffffff;--line:#c3d5f2;--ac:#1f6feb;--acbg:#dbe8ff;--in:#f4f8ff;--on:#fff;--head:#e0ecff}
+[data-theme=mint]{--bg:#e3f6ee;--fg:#12342a;--mut:#42675a;--card:#ffffff;--line:#bfe3d3;--ac:#0e9f6e;--acbg:#d3f1e4;--in:#f3fcf8;--on:#fff;--head:#d7f3e6}
+[data-theme=pink]{--bg:#fdebf3;--fg:#3b1a2b;--mut:#7d4e66;--card:#ffffff;--line:#f2c6da;--ac:#d6336c;--acbg:#fbd9e7;--in:#fff6fa;--on:#fff;--head:#fbdce9}
+[data-theme=night]{--bg:#0e1424;--fg:#eaf0ff;--mut:#a9b8da;--card:#18213a;--line:#2f3d63;--ac:#6cb2ff;--acbg:#223559;--in:#111a30;--on:#0b1426;--head:#1e2a48}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
 main{max-width:1600px;width:100%;margin:0 auto;padding:28px 18px 64px}
 h1{font-size:26px;margin:4px 0 6px}
 h2{font-size:20px;margin:0 0 14px}
 h3{font-size:16px;margin:24px 0 10px}
-.mut{color:var(--mut);font-size:14px;margin:6px 0}
-section,details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;margin:18px 0}
+.mut{color:var(--mut);font-size:15px;margin:6px 0}
+section,details{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--ac);border-radius:14px;padding:22px;margin:18px 0}
 summary{cursor:pointer;font-weight:700;font-size:17px}
 details[open] summary{margin-bottom:12px}
 .jobs{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
 .job{border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:999px;padding:9px 20px;font:inherit;font-weight:600;cursor:pointer;min-width:84px}
-.job.on{background:var(--ac);color:#fff;border-color:var(--ac)}
-@media(prefers-color-scheme:dark){.job.on{color:#10201a}}
+.job.on{background:var(--ac);color:var(--on);border-color:var(--ac)}
 .job.off{opacity:.45;cursor:default;font-weight:400}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px 18px}
-.f{display:flex;flex-direction:column;gap:6px;font-size:14px;min-width:0}
+.f{display:flex;flex-direction:column;gap:6px;font-size:15px;min-width:0}
 .f>span{color:var(--mut);font-weight:600}
-.f small{color:var(--mut);font-size:12px;line-height:1.4}
+.f small{color:var(--mut);font-size:14px;line-height:1.4}
 input[type=number],select{width:100%;height:46px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--in);color:var(--fg);font:inherit;font-size:16px}
 input[type=number]{text-align:right;font-variant-numeric:tabular-nums}
 input:focus,select:focus{outline:2px solid var(--ac);outline-offset:0}
-.chk{display:flex;gap:10px;align-items:center;margin:14px 0 0;font-size:15px;cursor:pointer}
+.chk{display:flex;gap:10px;align-items:center;margin:14px 0 0;font-size:16px;cursor:pointer}
 .chk input{width:20px;height:20px;accent-color:var(--ac);flex:none}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
 .card{background:var(--acbg);border-radius:12px;padding:16px 18px}
-.lab{font-size:14px;color:var(--mut);font-weight:600}
+.lab{font-size:15px;color:var(--mut);font-weight:600}
 .big{font-size:30px;font-weight:800;color:var(--ac);line-height:1.25;font-variant-numeric:tabular-nums}
-.sub{font-size:14px;color:var(--mut);font-variant-numeric:tabular-nums}
-.note{font-size:15px;margin:14px 0 0}
+.sub{font-size:15px;color:var(--mut);font-variant-numeric:tabular-nums}
+.note{font-size:16px;margin:14px 0 0}
 .tgt{display:flex;gap:18px;align-items:flex-end;flex-wrap:wrap;margin-top:18px}.tgt .f{width:220px}
 .row{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:6px}.row .f{width:240px}
 .add{margin:16px 0 4px}
 .scroll{overflow-x:auto;margin-top:6px}
-.tbl{border-collapse:collapse;width:100%;min-width:600px;table-layout:fixed;font-size:15px;font-variant-numeric:tabular-nums}
+.tbl{border-collapse:collapse;width:100%;min-width:600px;table-layout:fixed;font-size:16px;font-variant-numeric:tabular-nums}
 .tbl th,.tbl td{border-bottom:1px solid var(--line);padding:11px 14px;text-align:right;white-space:nowrap}
 .tbl th:first-child,.tbl td:first-child{text-align:left;width:32%;overflow:hidden;text-overflow:ellipsis}
-.tbl th{font-weight:700;color:var(--mut);font-size:13px;background:var(--in)}
+.tbl th{font-weight:700;color:var(--mut);font-size:15px;background:var(--in)}
 .tbl tr:last-child td{border-bottom:0}
-.tbl input{height:40px;font-size:15px}
+.tbl input{height:40px;font-size:16px}
 #dps h3{margin:22px 0 6px;font-size:17px}#dps h3:first-child{margin-top:8px}
 footer{margin-top:26px;font-size:13px;line-height:1.65}
 @media(max-width:560px){main{padding:18px 12px 48px}section,details{padding:16px}.big{font-size:26px}.grid{grid-template-columns:repeat(2,1fr)}}
@@ -60,13 +61,20 @@ aside .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 input[type=number]{-moz-appearance:textfield;appearance:textfield}
 input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 
-aside .f>span{min-height:2.7em;display:flex;align-items:flex-end;line-height:1.3;font-size:13px}
+aside .f>span{min-height:2.7em;display:flex;align-items:flex-end;line-height:1.3;font-size:15px}
 @media(min-width:1480px){.layout{grid-template-columns:680px minmax(0,1fr)}aside .grid{grid-template-columns:repeat(4,minmax(0,1fr))}aside input[type=number],aside select{padding:0 8px}}
+
+header{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:12px}
+.themes{display:flex;gap:10px;align-items:center;font-size:15px;color:var(--mut);font-weight:600}
+.themes button{width:30px;height:30px;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 2px var(--line);cursor:pointer;padding:0}
+.themes button.on{box-shadow:0 0 0 3px var(--fg)}
+h1{color:var(--ac)}
 </style></head><body>
 <main>
 <header>
-  <h1>로나월드 스공 · DPS 계산기</h1>
-  <p class="mut">직업을 고르고 스탯창 수치를 입력하면 스공과 스킬별 DPS가 나옵니다. 입력칸의 숫자는 예시값입니다.</p>
+  <div><h1>로나월드 스공 · DPS 계산기</h1>
+  <p class="mut">직업을 고르고 스탯창 수치를 입력하면 스공과 스킬별 DPS가 나옵니다. 입력칸의 숫자는 예시값입니다.</p></div>
+  <div class="themes"><span>테마</span><button data-t="blue" title="블루" style="background:#1f6feb"></button><button data-t="mint" title="민트" style="background:#0e9f6e"></button><button data-t="pink" title="핑크" style="background:#d6336c"></button><button data-t="night" title="나이트" style="background:#18213a"></button></div>
 </header>
 <div id="jobs" class="jobs"></div>
 
@@ -297,7 +305,7 @@ function buildForm() {
   if (j.kind === 'cap') h += field('f-subA', `${j.sub}`, p.subA, 1, '스탯창 값 그대로');
   if (j.kind === 'vip') h += field('f-subA', 'DEX 추가값', p.subA, 1, '스탯창 DEX 뒤 +수치');
   if (j.kind === 'rogue') { h += field('f-subA', 'DEX 추가값', p.subA, 1, '스탯창 DEX 뒤 +수치'); h += field('f-subB', 'STR', p.subB, 1, '스탯창 값 그대로'); }
-  h += field('f-atk', atkName(S.job), p.atk, 1, '스탯창 ' + atkName(S.job) + ' (버프 전)');
+  h += field('f-atk', atkName(S.job), p.atk, 1, '스탯창 ' + atkName(S.job) + ' (버프 적용 전)');
   $('form').innerHTML = h;
   // advanced
   let a = '';
@@ -307,7 +315,7 @@ function buildForm() {
   a += field('f-selfCd', '자체 크뎀 (%)', p.selfCd, 1);
   a += field('f-cubeCr', '큐브 크확 합 (%)', p.cubeCr, 1);
   a += field('f-cubeCd', '큐브 크뎀 합 (%)', p.cubeCd, 1);
-  a += field('f-inc', j.incName || '데미지 증가 (%)', p.inc, 1, j.incHint || '없는 직업은 0');
+  a += field('f-inc', j.incName || '데미지 증가 (%)', p.inc, 1, j.incHint);
   if (j.evan) a += field('f-evDmg', '드래곤 퓨리 (데미지 증가, %)', p.evDmg, 1);
   if (j.etcItems) {
     const parts = (p.etcParts && p.etcParts.length === j.etcItems.length) ? p.etcParts : j.etcItems.map(x => x.v);
@@ -360,7 +368,7 @@ function render() {
   const j = JOBS[S.job], p = S.p[S.job], B = buffs(), o = { ovr: S.g.ovr, ovCr: S.g.ovCr, ovCd: S.g.ovCd, halo: S.g.halo, letterOn: S.g.letterOn, letter: S.g.letter };
   const ov = overview(j, p, B);
   $('ov').innerHTML = [
-    ['현재 스공 (버프 전)', ov.cur], ['풀버프 스공', ov.full], ['풀버프 + 렌보', ov.rb]
+    ['버프 적용 전 스공', ov.cur], ['풀버프 스공', ov.full], ['풀버프 + 렌보', ov.rb]
   ].map(([t, s]) => `<div class="card"><div class="lab">${t}</div><div class="big">${fmt(s.max)}</div><div class="sub">최소 ${fmt(s.min)}</div><div class="sub">${j.main} ${fmt(s.main)} · ${atkName(S.job) === '마력' ? '마력' : '공'} ${fmt(s.atk)}</div></div>`).join('');
   $('eff').innerHTML = `${atkName(S.job)} 1당 <b>+${ov.perAtk.toFixed(1)}</b> · ${j.main} 1당 <b>+${ov.perMain.toFixed(1)}</b> · 부스탯 1당 <b>+${ov.perSub.toFixed(2)}</b> (최대 스공, 버프 전 기준)`;
   if (S.g.target > 0) {
@@ -415,6 +423,17 @@ document.addEventListener('input', e => { if (e.target.matches('input,select') &
 document.addEventListener('change', e => { if (e.target.matches('aside input[type=number]')) { readForm(); render(); } });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('aside input[type=number]')) { readForm(); render(); e.target.select(); } });
 document.addEventListener('change', e => { if (e.target.id === 'cmp-skill' || e.target.id === 'cmp-cond') { readForm(); render(); } });
+
+// 테마
+(function () {
+  const root = document.documentElement;
+  const apply = t => { root.setAttribute('data-theme', t); document.querySelectorAll('.themes button').forEach(b => b.classList.toggle('on', b.dataset.t === t)); };
+  let t = 'blue';
+  try { t = localStorage.getItem('rona-theme') || 'blue'; } catch (e) {}
+  if (!['blue', 'mint', 'pink', 'night'].includes(t)) t = 'blue';
+  apply(t);
+  document.querySelectorAll('.themes button').forEach(b => b.addEventListener('click', () => { apply(b.dataset.t); try { localStorage.setItem('rona-theme', b.dataset.t); } catch (e) {} }));
+})();
 
 init();
 </script></body></html>
