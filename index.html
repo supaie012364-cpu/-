@@ -133,6 +133,12 @@ aside .f>span{min-height:0!important;align-items:center;line-height:1.25;font-si
 aside .f>small{grid-column:1/-1;font-size:12.5px;margin-top:1px}
 aside .f input[type=number],aside .f select{height:34px;text-align:right;padding:0 8px}
 @media(min-width:1480px){.layout{grid-template-columns:480px minmax(0,1fr)!important}aside .grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+/* 효율 비교 추가 옵션 입력: 한 줄 4칸, 라벨 왼쪽 · 입력칸 오른쪽 */
+.row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px 16px}
+.row .f{width:auto;display:grid;grid-template-columns:minmax(0,1fr) 84px;align-items:center;gap:0 8px}
+.row .f>span{line-height:1.25}
+.row .f input[type=number]{height:34px}
+@media(max-width:900px){.row{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style></head><body>
 <main>
 <header>
