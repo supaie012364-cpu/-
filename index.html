@@ -84,6 +84,47 @@ input,select,button{font-weight:600}
 #tool-msg{min-height:1.4em;margin:0;text-align:right}
 
 .warn{border:2px dashed var(--ac);background:var(--acbg);color:var(--fg);border-radius:12px;padding:12px 16px;font-size:16px;font-weight:600;margin:0 0 14px}
+
+/* ===== 컴팩트 (시트처럼 한눈에) ===== */
+body{font-size:15px;line-height:1.45}
+main{padding:14px 14px 40px}
+h1{font-size:22px;margin:2px 0 2px}
+h2{font-size:18px;margin:0 0 10px}
+h3{font-size:15px;margin:16px 0 8px}
+.mut{font-size:14px;margin:4px 0;line-height:1.4}
+section,details{padding:14px 16px;margin:12px 0;border-radius:12px}
+.jobs{gap:6px;margin:10px 0}
+.job{padding:6px 14px;min-width:72px;font-size:15px}
+.grid{gap:10px 12px}
+.f{gap:4px;font-size:14px}
+input[type=number],select{height:38px;font-size:15px;padding:0 9px;border-radius:8px}
+.chk{margin:10px 0 0;font-size:15px}
+.cards{gap:10px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.card{padding:10px 14px}
+.big{font-size:25px}.lab,.sub{font-size:14px}
+.note{font-size:15px;margin:10px 0 0}
+.tgt{margin-top:12px}
+.layout{gap:14px}
+aside .grid{gap:8px 10px}
+aside .f>span{min-height:2.5em;font-size:14px}
+aside section,aside details{margin:0 0 12px}
+.results section{margin:0 0 12px}
+@media(min-width:1480px){.layout{grid-template-columns:620px minmax(0,1fr)}}
+.tbl{font-size:15px}
+.tbl th,.tbl td{padding:6px 10px}
+.tbl th{font-size:14px}
+.tbl input{height:34px;font-size:15px}
+.big-tbl{table-layout:auto;min-width:640px}
+.big-tbl td:first-child,.big-tbl th:first-child{width:auto}
+.big-tbl td.skn{white-space:normal;text-align:left;font-weight:700;background:var(--in);vertical-align:middle;min-width:150px;max-width:260px;border-right:1px solid var(--line)}
+.big-tbl td.skn select{height:30px;width:auto;margin:0 4px;font-size:14px;padding:0 6px}
+.big-tbl tr.first td{border-top:2px solid var(--line)}
+.big-tbl td:nth-child(2),.big-tbl th:nth-child(2){text-align:left}
+.cmp-tbl{table-layout:auto;min-width:560px}
+.cmp-tbl td:first-child,.cmp-tbl th:first-child{width:auto}
+.cmp-tbl th.grp{text-align:center;border-left:1px solid var(--line)}
+.add{margin:10px 0 2px}
+.row{margin-bottom:4px}.row .f{width:300px}
 </style></head><body>
 <main>
 <header>
@@ -153,7 +194,6 @@ input,select,button{font-weight:600}
   <h2>효율 비교</h2>
   <div class="row">
     <label class="f"><span>스킬</span><select id="cmp-skill"></select></label>
-    <label class="f"><span>조건</span><select id="cmp-cond"><option value="base">기본(노샤프)</option><option value="sharp">샤프</option><option value="rb" selected>샤프+렌보</option></select></label>
   </div>
   <div id="cmp" class="scroll"></div>
   <div class="grid add">
@@ -385,7 +425,6 @@ function buildForm() {
   $('cmp-skill').innerHTML = sks.map((s, i) => `<option value="${i}">${s.n}</option>`).join('');
   if (S.skill >= sks.length) S.skill = 0;
   $('cmp-skill').value = S.skill;
-  { const cn = j.condNames || {}; const co = $('cmp-cond').options; co[0].textContent = (cn.base ? cn.base : '기본(노샤프)'); co[1].textContent = cn.sharp || '샤프'; co[1].hidden = co[1].disabled = (j.hideConds || []).includes('sharp'); if (co[1].disabled && $('cmp-cond').value === 'sharp') { $('cmp-cond').value = 'rb'; S.cond = 'rb'; } co[2].textContent = cn.rb || '샤프+렌보'; }
   { const w = $('unfinished'); w.style.display = j.unfinished ? '' : 'none'; w.textContent = j.unfinished ? `${j.name}는 미완성입니다. 수치는 조정될 수 있습니다.` : ''; }
   $('wb-wrap').style.display = j.wbText ? '' : 'none'; $('wb-text').textContent = j.wbText || '';
   $('wb').checked = !!p.wb;
@@ -404,7 +443,7 @@ function readForm() {
   g.meyong = num($('meyong').value); g.letterOn = $('letterOn').checked; g.letter = num($('letter').value);
   ['rb', 'dalgi', 'sangdal', 'bunno', 'cookie'].forEach(k => S.bf[S.job][k] = num($('g-' + k).value));
   g.target = num($('target').value);
-  S.cond = $('cmp-cond').value; S.add = { cr: num($('add-cr').value), cd: num($('add-cd').value), main: num($('add-main').value), atk: num($('add-atk').value) }; S.skill = +$('cmp-skill').value || 0;
+  S.add = { cr: num($('add-cr').value), cd: num($('add-cd').value), main: num($('add-main').value), atk: num($('add-atk').value) }; S.skill = +$('cmp-skill').value || 0;
   S.sk[S.job] = S.sk[S.job] || {};
   document.querySelectorAll('.sk').forEach(el => {
     const i = el.dataset.i; if (el.dataset.def && el.value === el.dataset.def && !(S.sk[S.job][i] && S.sk[S.job][i].rate != null)) return;
@@ -423,32 +462,36 @@ function render() {
     const t = target(j, p, B, S.g.target);
     $('tgt-out').innerHTML = `필요 ${atkName(S.job)} <b>${t.needAtk > 0 ? '+' + fmt(t.needAtk) : '충족'}</b> · 필요 ${j.main} <b>${t.needMain > 0 ? '+' + fmt(t.needMain) : '충족'}</b> <span class="mut">(둘 중 하나만 올릴 때)</span>`;
   } else $('tgt-out').innerHTML = '<span class="mut">목표 최대 스공을 입력하면 표시됩니다.</span>';
-  // dps table
+  // dps table (한 표)
   const sks = skillsOf(S.job);
-  let h = '';
-  sks.forEach(sk => {
-    h += `<h3>${sk.pick ? `${sk.pn} <select class="pk" data-i="${sks.indexOf(sk)}">${sk.pick.map(n => `<option value="${n}"${n === sk.sel ? ' selected' : ''}>${n}타</option>`).join('')}</select>` : sk.n}</h3><div class="scroll"><table class="tbl"><tr><th>조건</th><th>크확</th><th>크뎀</th><th>1회 평균</th><th>DPS</th></tr>`;
-    CONDS.forEach(([c, nm0]) => {
-      if ((j.hideConds || []).includes(c)) return;
+  const conds = CONDS.filter(([c]) => !(j.hideConds || []).includes(c));
+  let h = '<div class="scroll"><table class="tbl big-tbl"><tr><th>스킬</th><th>조건</th><th>크확</th><th>크뎀</th><th>1회 평균</th><th>DPS</th></tr>';
+  sks.forEach((sk, si) => {
+    const title = sk.pick ? `${sk.pn} <select class="pk" data-i="${si}">${sk.pick.map(n => `<option value="${n}"${n === sk.sel ? ' selected' : ''}>${n}타</option>`).join('')}</select>` : sk.n;
+    conds.forEach(([c, nm0], ci) => {
       const nm = (j.condNames || {})[c] || nm0;
       const r = skillRow(j, p, o, B, sk, c);
-      h += `<tr><td>${nm}</td><td>${c === 'nocrit' ? '-' : pct(r.cr)}</td><td>${c === 'nocrit' ? '-' : '+' + pct(r.cd)}</td><td>${fmt(r.one)}</td><td><b>${fmt(r.dps)}</b></td></tr>`;
+      h += `<tr class="${ci === 0 ? 'first' : ''}">` + (ci === 0 ? `<td class="skn" rowspan="${conds.length}">${title}</td>` : '') +
+        `<td>${nm}</td><td>${c === 'nocrit' ? '-' : pct(r.cr)}</td><td>${c === 'nocrit' ? '-' : '+' + pct(r.cd)}</td><td>${fmt(r.one)}</td><td><b>${fmt(r.dps)}</b></td></tr>`;
     });
-    h += '</table></div>';
   });
-  $('dps').innerHTML = h;
-  // compare
-  const sk = sks[S.skill] || sks[0], base = skillRow(j, p, o, B, sk, S.cond).dps;
+  $('dps').innerHTML = h + '</table></div>';
+  // compare (조건별 전체 표시)
+  const sk = sks[S.skill] || sks[0];
+  const cc = conds.filter(([c]) => c !== 'nocrit');
+  const cname = ([c, n0]) => (j.condNames || {})[c] || n0;
   const ad = S.add;
   const items = [[`크확 +${ad.cr}%`, { cr: ad.cr }], [`크뎀 +${ad.cd}%`, { cd: ad.cd }], [`${j.main} +${ad.main}`, { main: ad.main }], [`${atkName(S.job)} +${ad.atk}`, { atk: ad.atk }], ['전부 합산', { cr: ad.cr, cd: ad.cd, main: ad.main, atk: ad.atk }]];
-  let c = `<table class="tbl"><tr><th>추가 옵션</th><th>DPS</th><th>증가율</th></tr><tr><td>현재</td><td>${fmt(base)}</td><td>-</td></tr>`;
+  const base = cc.map(([c]) => skillRow(j, p, o, B, sk, c).dps);
+  let c = '<table class="tbl cmp-tbl"><tr><th>추가 옵션</th>' + cc.map(x => `<th colspan="2" class="grp">${cname(x)}</th>`).join('') + '</tr>' +
+    '<tr><th></th>' + cc.map(() => '<th>DPS</th><th>증가율</th>').join('') + '</tr>' +
+    '<tr><td>현재</td>' + base.map(b => `<td>${fmt(b)}</td><td>-</td>`).join('') + '</tr>';
   items.forEach(([n, d]) => {
     const dd = { cr: d.cr || 0, cd: d.cd || 0, main: d.main || 0, atk: d.atk || 0 };
-    const r = skillRow(j, p, o, B, sk, S.cond, dd).dps;
-    c += `<tr><td>${n}</td><td>${fmt(r)}</td><td><b>+${((r / base - 1) * 100).toFixed(2)}%</b></td></tr>`;
+    c += `<tr><td>${n}</td>` + cc.map(([cd_], i) => { const r = skillRow(j, p, o, B, sk, cd_, dd).dps; return `<td>${fmt(r)}</td><td><b>+${((r / base[i] - 1) * 100).toFixed(2)}%</b></td>`; }).join('') + '</tr>';
   });
   const zero = !(ad.cr || ad.cd || ad.main || ad.atk);
-  $('cmp').innerHTML = c + '</table>' + (zero ? '<p class="mut">위 칸에 추가할 옵션 수치를 입력하면 증가율이 계산됩니다.</p>' : '');
+  $('cmp').innerHTML = c + '</table>' + (zero ? '<p class="mut">아래 칸에 추가할 옵션 수치를 입력하면 증가율이 계산됩니다.</p>' : '');
   save();
 }
 function init() {
@@ -462,7 +505,7 @@ function fill() {
   const g = S.g;
   $('ovr').checked = g.ovr; $('ovCr').value = g.ovCr; $('ovCd').value = g.ovCd; $('halo').checked = g.halo; $('yeongme').checked = g.yeongme; $('horn').checked = !!g.horn; $('pink').checked = !!g.pink; $('meyong').value = g.meyong;
   $('letterOn').checked = g.letterOn; $('letter').value = g.letter;
-  $('target').value = g.target || ''; $('cmp-cond').value = S.cond;
+  $('target').value = g.target || '';
   buildForm(); render();
 }
 document.addEventListener('click', e => {
@@ -474,7 +517,7 @@ document.addEventListener('input', e => { if (e.target.id === 'horn' && e.target
 document.addEventListener('input', e => { if (e.target.matches('input,select') && !e.target.matches('aside input[type=number]')) { readForm(); render(); } });
 document.addEventListener('change', e => { if (e.target.matches('aside input[type=number]')) { readForm(); render(); } });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('aside input[type=number]')) { readForm(); render(); e.target.select(); } });
-document.addEventListener('change', e => { if (e.target.id === 'cmp-skill' || e.target.id === 'cmp-cond') { readForm(); render(); } });
+document.addEventListener('change', e => { if (e.target.id === 'cmp-skill') { readForm(); render(); } });
 
 // 테마
 (function () {
