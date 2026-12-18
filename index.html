@@ -213,7 +213,7 @@ aside .f select{width:100%;text-align:left}
 <main>
 <header>
   <div><h1>로나월드 스공 · DPS 계산기</h1>
-  <p class="upd">최종 수정: 2026-12-18 16:36</p>
+  <p class="upd">최종 수정: 2026-12-18 16:41</p>
   <p class="mut">직업을 고르고 스탯창 수치를 입력하면 스공과 스킬별 DPS가 나옵니다. 입력칸의 숫자는 예시값입니다.</p>
   <p class="mut">입력한 값은 이 브라우저에 자동으로 저장됩니다. 브라우저 캐시·사이트 데이터를 지우거나 다른 기기, 다른 브라우저에서 열면 기본값으로 돌아갑니다. 기본값으로 초기화 버튼을 누르면 모든 값이 처음 기본값으로 돌아갑니다.</p></div>
   <div class="right">
@@ -343,7 +343,7 @@ const JOBS = {
       { n: '버스터 단일타겟 (3타, +8%)', m: 170, hits: 3, rate: p => p.wb ? 69 / 60 : 61 / 60, bonus: 8 },
       { n: '버스터 2타겟 (3타×2)', m: 170, hits: 6, rate: p => p.wb ? 69 / 60 : 61 / 60 },
       { n: '버스터 3타겟 (3타×3)', m: 170, hits: 9, rate: p => p.wb ? 69 / 60 : 61 / 60 } ] },
-  eva: { name: '에반', etcItems: [{ n: '오닉스', v: 15 }], kind: 'cap', critMode: 'mul', sharpCd: 0.4, evan: true, incName: '엠플 (데미지 증가, %)', atkName: '마력', buff: { rb: 30, dalgi: 30, sangdal: 30, bunno: 20, cookie: 12 }, bunnoName: '메디테이션', main: 'INT', sub: 'LUK', base: 18, wc: 4.6,
+  eva: { name: '에반', dispMastery: 40, etcItems: [{ n: '오닉스', v: 15 }], kind: 'cap', critMode: 'mul', sharpCd: 0.4, evan: true, incName: '엠플 (데미지 증가, %)', atkName: '마력', buff: { rb: 30, dalgi: 30, sangdal: 30, bunno: 20, cookie: 12 }, bunnoName: '메디테이션', main: 'INT', sub: 'LUK', base: 18, wc: 4.6,
     def: { mainExtra: 367, subA: 168, atk: 464, mastery: 90, boss: 24, inc: 20, selfCr: 30, selfCd: 50, etc: 15, cubeCr: 8, cubeCd: 20, evDmg: 10 },
     skills: [ { n: '일루전 (4타)', m: 140, hits: 4, rate: 68 / 60 } ] }
   ,dbl: { name: '듀얼블레이더', unfinished: true, kind: 'rogue', main: 'LUK', sub: 'DEX+STR', base: -3, wc: 3.6, weapons: true,
@@ -357,7 +357,7 @@ const JOBS = {
 };
 
 // 스탯 계산. buffed: 풀버프 여부 / extraMain, extraAtk: 비교용 증가분
-function stats(job, p, B, buffed, rb, d) {
+function stats(job, p, B, buffed, rb, d, disp) {
   d = d || {};
   const base = job.base + (p.level > 0 ? p.level : LEVEL) * 5;
   let main = base + p.mainExtra, sub;
@@ -373,7 +373,7 @@ function stats(job, p, B, buffed, rb, d) {
     if (rb && !B.noRb) atk += B.rb - B.dalgi;
   }
   main += d.main || 0;
-  const wc = job.wc, ms = p.mastery / 100;
+  const wc = job.wc, ms = (disp && job.dispMastery != null ? job.dispMastery : p.mastery) / 100;
   return { main, sub, atk, wc,
     max: FL((main * wc + sub) * atk / 100),
     min: FL((main * wc * 0.9 * ms + sub) * atk / 100) };
@@ -414,7 +414,7 @@ function skillRow(job, p, o, B, sk, cond, d) {
 }
 
 function overview(job, p, B) {
-  const cur = stats(job, p, B, false, false), full = stats(job, p, B, true, false), rb = stats(job, p, B, true, true);
+  const cur = stats(job, p, B, false, false, null, true), full = stats(job, p, B, true, false, null, true), rb = stats(job, p, B, true, true, null, true);
   return { cur, full, rb,
     perAtk: (cur.main * cur.wc + cur.sub) / 100, perMain: cur.wc * cur.atk / 100, perSub: cur.atk / 100,
     fAtk: (full.main * full.wc + full.sub) / 100, fMain: full.wc * full.atk / 100, fSub: full.atk / 100 };
@@ -481,7 +481,7 @@ function buildForm() {
   $('form').innerHTML = h;
   // advanced
   let a = '';
-  a += field('f-mastery', '숙련도', j.def.mastery, 1, undefined, true, j.def.mastery + '%');
+  a += (j.dispMastery != null ? `<div class="f lock"><span>숙련도 <b>${j.dispMastery}%</b></span></div>` : '') + field('f-mastery', j.dispMastery != null ? '스킬 숙련도' : '숙련도', j.def.mastery, 1, undefined, true, j.def.mastery + '%');
   a += field('f-selfCr', (j.selfLabel || '자체') + ' 크확', j.def.selfCr, 1, undefined, true, j.def.selfCr + '%');
   a += field('f-selfCd', (j.selfLabel || '자체') + ' 크뎀', j.def.selfCd, 1, undefined, true, j.def.selfCd + '%');
   a += !j.def.inc ? `<input id="f-inc" type="hidden" value="0">` : field('f-inc', (j.incName || '데미지 증가 (%)').replace(/, %\)/, ')').replace(/ \(%\)/, ''), j.def.inc, 1, undefined, true, j.def.inc + '%');
