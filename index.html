@@ -145,7 +145,7 @@ const SHARP = { cr: 0.15, cd: 1.4 }, RAINBOW = { cr: 0.1, cd: 0.1 };
 const HALO_CD = 0.03, LEVEL = 220;
 
 const JOBS = {
-  cap: { name: '캡틴', kind: 'cap', wbText: '캐논 초당 100/60, 미사용 90/60', main: 'DEX', sub: 'STR', base: 18, wc: 5,
+  cap: { name: '캡틴', kind: 'cap', incName: '호밍 (데미지 증가, %)', wbText: '캐논 초당 100/60, 미사용 90/60', main: 'DEX', sub: 'STR', base: 18, wc: 5,
     def: { mainExtra: 344, subA: 167, atk: 307, mastery: 60, boss: 24, inc: 20, selfCr: 0, selfCd: 0, etc: 0, cubeCr: 8, cubeCd: 0, wb: 1 },
     skills: [
       { n: '캐논 (4발)', m: 390, hits: 4, rate: p => p.wb ? 100 / 60 : 90 / 60 },
@@ -174,8 +174,8 @@ const JOBS = {
   sin: { name: '신궁', kind: 'cap', main: 'DEX', sub: 'STR', base: 18, wc: 5,
     def: { mainExtra: 256, subA: 116, atk: 280, mastery: 90, boss: 24, inc: 0, selfCr: 40, selfCd: 100, etc: 0, cubeCr: 8, cubeCd: 0 },
     skills: [ { n: '스트 (4발)', m: 130, hits: 4, rate: 100 / 60 } ] },
-  dk: { name: '다크나이트', kind: 'cap', wbText: '버스터 초당 69/60, 미사용 61/60', buff: { bunno: 0 }, main: 'STR', sub: 'DEX', base: 18, wc: 5,
-    def: { mainExtra: 338, subA: 196, atk: 317, mastery: 80, boss: 24, inc: 140, selfCr: 0, selfCd: 0, etc: 27, cubeCr: 8, cubeCd: 20, wb: 1 },
+  dk: { name: '다크나이트', kind: 'cap', incName: '버서크 (데미지 배율, %)', incMode: 'mult', incHint: '240 입력 = 데미지 ×2.4', wbText: '버스터 초당 69/60, 미사용 61/60', buff: { bunno: 0 }, main: 'STR', sub: 'DEX', base: 18, wc: 5,
+    def: { mainExtra: 338, subA: 196, atk: 317, mastery: 80, boss: 24, inc: 240, selfCr: 0, selfCd: 0, etc: 27, cubeCr: 8, cubeCd: 20, wb: 1 },
     skills: [
       { n: '버스터 단일타겟 (3타, +8%)', m: 170, hits: 3, rate: p => p.wb ? 69 / 60 : 61 / 60, bonus: 8 },
       { n: '버스터 2타겟 (3타×2)', m: 170, hits: 6, rate: p => p.wb ? 69 / 60 : 61 / 60 },
@@ -223,7 +223,7 @@ const CONDS = [['nocrit', '노크리'], ['base', '기본(노샤프)'], ['sharp',
 function skillRow(job, p, o, B, sk, cond, d) {
   const S0 = stats(job, p, B, true, false, d);
   const S = cond === 'rb' ? stats(job, p, B, true, true, d) : S0;
-  let k = (1 + p.inc / 100) * (1 + p.boss / 100);
+  let k = (job.incMode === 'mult' ? p.inc / 100 : 1 + p.inc / 100) * (1 + p.boss / 100);
   if (job.evan) k *= (1 + p.evDmg / 100);
   if (o.letterOn) k *= (1 + o.letter / 100);
   if (sk.bonus) k *= (1 + sk.bonus / 100);
@@ -257,17 +257,17 @@ const jobIds = Object.keys(JOBS);
 const GLOBAL_DEF = { ovr: true, ovCr: 10, ovCd: 20, halo: true, letterOn: false, letter: 5, meyong: 15, yeongme: true, target: 0 };
 const BF_DEF = { rb: 30, dalgi: 20, sangdal: 20, bunno: 12, cookie: 12 };
 const atkName = j => JOBS[j].atkName || '공격력';
-let S = { v: 5, job: 'cap', cond: 'rb', skill: 0, bf: {}, add: { cr: 0, cd: 0, main: 0, atk: 0 }, g: { ...GLOBAL_DEF }, p: {}, sk: {} };
+let S = { v: 6, job: 'cap', cond: 'rb', skill: 0, bf: {}, add: { cr: 0, cd: 0, main: 0, atk: 0 }, g: { ...GLOBAL_DEF }, p: {}, sk: {} };
 
 function load(st) {
-  if (st && st.v === 5 && st.job && JOBS[st.job]) S = Object.assign(S, st);
+  if (st && st.v === 6 && st.job && JOBS[st.job]) S = Object.assign(S, st);
   S.g = Object.assign({}, GLOBAL_DEF, S.g);
   S.add = Object.assign({ cr: 0, cd: 0, main: 0, atk: 0 }, S.add || {});
   jobIds.forEach(j => { S.p[j] = Object.assign({}, JOBS[j].def, S.p[j] || {}); S.bf[j] = Object.assign({}, BF_DEF, JOBS[j].buff || {}, S.bf[j] || {}); });
 }
 function save() {
   try { window.claude?.hot?.snapshot(() => S); } catch (e) {}
-  try { localStorage.setItem('rona-calc5', JSON.stringify(S)); } catch (e) {}
+  try { localStorage.setItem('rona-calc6', JSON.stringify(S)); } catch (e) {}
 }
 function buffs() {
   const g = S.g;
@@ -296,12 +296,12 @@ function buildForm() {
   let a = '';
   a += field('f-mastery', '숙련도 (%)', p.mastery, 1);
   a += field('f-boss', '보스 공격력 (%)', p.boss, 0.1);
-  a += field('f-inc', '데미지 증가 (%)', p.inc, 1, '없는 직업은 0');
+  a += field('f-inc', j.incName || '데미지 증가 (%)', p.inc, 1, j.incHint || '없는 직업은 0');
+  a += field('f-etc', '기타 버프 ' + atkName(S.job), p.etc, 1);
   a += field('f-selfCr', '자체 크확 (%)', p.selfCr, 1);
   a += field('f-selfCd', '자체 크뎀 (%)', p.selfCd, 1);
   a += field('f-cubeCr', '큐브 크확 합 (%)', p.cubeCr, 1);
   a += field('f-cubeCd', '큐브 크뎀 합 (%)', p.cubeCd, 1);
-  a += field('f-etc', '기타 버프 ' + atkName(S.job), p.etc, 1);
   if (j.evan) a += field('f-evDmg', '에반 전용 데미지 (%)', p.evDmg, 1);
   $('adv').innerHTML = a;
   // skills table
@@ -384,8 +384,8 @@ function render() {
 }
 function init() {
   let saved = null;
-  try { saved = JSON.parse(localStorage.getItem('rona-calc5') || 'null'); } catch (e) {}
-  const start = d => { load(d && d.v === 5 ? d : saved); fill(); };
+  try { saved = JSON.parse(localStorage.getItem('rona-calc6') || 'null'); } catch (e) {}
+  const start = d => { load(d && d.v === 6 ? d : saved); fill(); };
   if (window.claude?.hot?.ready) window.claude.hot.ready(d => start(d)); else start(null);
 }
 function fill() {
