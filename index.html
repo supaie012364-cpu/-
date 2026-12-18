@@ -219,8 +219,8 @@ const JOBS = {
     def: { mainExtra: 367, subA: 168, atk: 464, mastery: 90, boss: 24, inc: 20, selfCr: 30, selfCd: 50, etc: 15, cubeCr: 8, cubeCd: 20, evDmg: 10 },
     skills: [ { n: '일루전 (4타)', m: 140, hits: 4, rate: 68 / 60 } ] }
   ,dbl: { name: '듀얼블레이더', unfinished: true, kind: 'rogue', main: 'LUK', sub: 'DEX+STR', base: -3, wc: 3.6, wf: (0.614 + 0.441) / 2,
-    sharpCr: 0.35, sharpCd: 3.5, condNames: { sharp: '쏜즈', base: '노쏜즈', rb: '쏜즈+렌보' },
-    def: { mainExtra: 354, subA: 154, subB: 103, atk: 393, mastery: 60, boss: 24, inc: 60, selfCr: 0, selfCd: 0, etc: 0, cubeCr: 8, cubeCd: 15 },
+    sharpCr: 0, sharpCd: 0, hideConds: ['sharp'], selfLabel: '쏜즈', condNames: { base: '쏜즈', rb: '쏜즈+렌보' },
+    def: { mainExtra: 354, subA: 154, subB: 103, atk: 393, mastery: 60, boss: 24, inc: 60, selfCr: 35, selfCd: 350, etc: 0, cubeCr: 8, cubeCd: 15 },
     skills: [
       { n: '사슬 (1타)', m: 250, hits: 2, rate: 1 },
       { n: '사슬 (15타, 미러이미징 포함)', m: 250, hits: 12.3, hitsMin: 4.5, rate: 1 },
@@ -313,7 +313,7 @@ function load(st) {
   if (st && st.v === 7 && st.job && JOBS[st.job]) S = Object.assign(S, st);
   S.g = Object.assign({}, GLOBAL_DEF, S.g);
   S.add = Object.assign({ cr: 0, cd: 0, main: 0, atk: 0 }, S.add || {});
-  jobIds.forEach(j => { S.p[j] = Object.assign({}, JOBS[j].def, S.p[j] || {}); if (JOBS[j].wbText) S.p[j].wb = 1; S.bf[j] = Object.assign({}, BF_DEF, JOBS[j].buff || {}, S.bf[j] || {}); });
+  jobIds.forEach(j => { S.p[j] = Object.assign({}, JOBS[j].def, S.p[j] || {}); if (JOBS[j].wbText) S.p[j].wb = 1; if (j === 'dbl' && !S.p[j].selfCr && !S.p[j].selfCd) { S.p[j].selfCr = JOBS[j].def.selfCr; S.p[j].selfCd = JOBS[j].def.selfCd; } S.bf[j] = Object.assign({}, BF_DEF, JOBS[j].buff || {}, S.bf[j] || {}); });
 }
 function save() {
   try { window.claude?.hot?.snapshot(() => S); } catch (e) {}
@@ -353,8 +353,8 @@ function buildForm() {
   let a = '';
   a += field('f-mastery', '숙련도 (%)', p.mastery, 1);
   a += field('f-boss', '보스 공격력 (%)', p.boss, 0.1);
-  a += field('f-selfCr', '자체 크확 (%)', p.selfCr, 1);
-  a += field('f-selfCd', '자체 크뎀 (%)', p.selfCd, 1);
+  a += field('f-selfCr', (j.selfLabel || '자체') + ' 크확 (%)', p.selfCr, 1);
+  a += field('f-selfCd', (j.selfLabel || '자체') + ' 크뎀 (%)', p.selfCd, 1);
   a += field('f-cubeCr', '큐브 크확 합 (%)', p.cubeCr, 1);
   a += field('f-cubeCd', '큐브 크뎀 합 (%)', p.cubeCd, 1);
   a += field('f-inc', j.incName || '데미지 증가 (%)', p.inc, 1, j.incHint);
@@ -384,7 +384,7 @@ function buildForm() {
   $('cmp-skill').innerHTML = sks.map((s, i) => `<option value="${i}">${s.n}</option>`).join('');
   if (S.skill >= sks.length) S.skill = 0;
   $('cmp-skill').value = S.skill;
-  { const cn = j.condNames || {}; const co = $('cmp-cond').options; co[0].textContent = (cn.base ? cn.base : '기본(노샤프)'); co[1].textContent = cn.sharp || '샤프'; co[2].textContent = cn.rb || '샤프+렌보'; }
+  { const cn = j.condNames || {}; const co = $('cmp-cond').options; co[0].textContent = (cn.base ? cn.base : '기본(노샤프)'); co[1].textContent = cn.sharp || '샤프'; co[1].hidden = co[1].disabled = (j.hideConds || []).includes('sharp'); if (co[1].disabled && $('cmp-cond').value === 'sharp') { $('cmp-cond').value = 'rb'; S.cond = 'rb'; } co[2].textContent = cn.rb || '샤프+렌보'; }
   { const w = $('unfinished'); w.style.display = j.unfinished ? '' : 'none'; w.textContent = j.unfinished ? `${j.name}은(는) 미완성입니다. 시트에서 연구 중인 수치를 그대로 옮겼고, 수치는 조정될 수 있습니다.` : ''; }
   $('wb-wrap').style.display = j.wbText ? '' : 'none'; $('wb-text').textContent = j.wbText || '';
   $('wb').checked = !!p.wb;
@@ -428,6 +428,7 @@ function render() {
   sks.forEach(sk => {
     h += `<h3>${sk.pick ? `${sk.pn} <select class="pk" data-i="${sks.indexOf(sk)}">${sk.pick.map(n => `<option value="${n}"${n === sk.sel ? ' selected' : ''}>${n}타</option>`).join('')}</select>` : sk.n}</h3><div class="scroll"><table class="tbl"><tr><th>조건</th><th>크확</th><th>크뎀</th><th>1회 평균</th><th>DPS</th></tr>`;
     CONDS.forEach(([c, nm0]) => {
+      if ((j.hideConds || []).includes(c)) return;
       const nm = (j.condNames || {})[c] || nm0;
       const r = skillRow(j, p, o, B, sk, c);
       h += `<tr><td>${nm}</td><td>${c === 'nocrit' ? '-' : pct(r.cr)}</td><td>${c === 'nocrit' ? '-' : '+' + pct(r.cd)}</td><td>${fmt(r.one)}</td><td><b>${fmt(r.dps)}</b></td></tr>`;
