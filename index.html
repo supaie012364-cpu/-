@@ -171,7 +171,7 @@ const JOBS = {
     skills: [
       { n: '새비지 (7타)', m: 180, hits: 7, rate: 100 / 60 },
       { n: '부스 (2타)', m: 500, hits: 2, rate: 90 / 60 } ] },
-  bow: { name: '보우마스터', kind: 'cap', buff: { dalgi: 35, bunno: 0 }, main: 'DEX', sub: 'STR', base: 18, wc: 5,
+  bow: { name: '보우마스터', kind: 'cap', buff: { bunno: 0 }, main: 'DEX', sub: 'STR', base: 18, wc: 5,
     def: { mainExtra: 368, subA: 155, atk: 306, mastery: 90, boss: 24, inc: 0, selfCr: 40, selfCd: 100, etc: 17.34, cubeCr: 8, cubeCd: 15 },
     skills: [ { n: '폭시', m: 100, hits: 1, rate: 500 / 60 } ] },
   sin: { name: '신궁', kind: 'cap', main: 'DEX', sub: 'STR', base: 18, wc: 5,
@@ -260,17 +260,17 @@ const jobIds = Object.keys(JOBS);
 const GLOBAL_DEF = { ovr: true, ovCr: 10, ovCd: 20, halo: true, letterOn: false, letter: 5, meyong: 15, yeongme: true, target: 0 };
 const BF_DEF = { rb: 30, dalgi: 20, sangdal: 20, bunno: 12, cookie: 12 };
 const atkName = j => JOBS[j].atkName || '공격력';
-let S = { v: 6, job: 'cap', cond: 'rb', skill: 0, bf: {}, add: { cr: 0, cd: 0, main: 0, atk: 0 }, g: { ...GLOBAL_DEF }, p: {}, sk: {} };
+let S = { v: 7, job: 'cap', cond: 'rb', skill: 0, bf: {}, add: { cr: 0, cd: 0, main: 0, atk: 0 }, g: { ...GLOBAL_DEF }, p: {}, sk: {} };
 
 function load(st) {
-  if (st && st.v === 6 && st.job && JOBS[st.job]) S = Object.assign(S, st);
+  if (st && st.v === 7 && st.job && JOBS[st.job]) S = Object.assign(S, st);
   S.g = Object.assign({}, GLOBAL_DEF, S.g);
   S.add = Object.assign({ cr: 0, cd: 0, main: 0, atk: 0 }, S.add || {});
   jobIds.forEach(j => { S.p[j] = Object.assign({}, JOBS[j].def, S.p[j] || {}); S.bf[j] = Object.assign({}, BF_DEF, JOBS[j].buff || {}, S.bf[j] || {}); });
 }
 function save() {
   try { window.claude?.hot?.snapshot(() => S); } catch (e) {}
-  try { localStorage.setItem('rona-calc6', JSON.stringify(S)); } catch (e) {}
+  try { localStorage.setItem('rona-calc7', JSON.stringify(S)); } catch (e) {}
 }
 function buffs() {
   const g = S.g;
@@ -388,8 +388,8 @@ function render() {
 }
 function init() {
   let saved = null;
-  try { saved = JSON.parse(localStorage.getItem('rona-calc6') || 'null'); } catch (e) {}
-  const start = d => { load(d && d.v === 6 ? d : saved); fill(); };
+  try { saved = JSON.parse(localStorage.getItem('rona-calc7') || 'null'); } catch (e) {}
+  const start = d => { load(d && d.v === 7 ? d : saved); fill(); };
   if (window.claude?.hot?.ready) window.claude.hot.ready(d => start(d)); else start(null);
 }
 function fill() {
