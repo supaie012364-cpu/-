@@ -160,6 +160,9 @@ body{background:var(--bgi,var(--bg));background-attachment:fixed;min-height:100v
 [data-theme=forest]{--bg:#0d1a14;--fg:#e8f6ee;--mut:#cfe8da;--card:#15281f;--line:#2b4a3a;--ac:#4ade80;--acbg:#1f3b2c;--in:#10201a;--on:#07140d;--head:#1b3326;--bgi:linear-gradient(160deg,#08140e,#12261b 60%,#0d1a14)}
 [data-theme=neon]{--bg:#0a0a12;--fg:#f3f0ff;--mut:#ddd6ff;--card:#15142a;--line:#3a2f6b;--ac:#ff4fd8;--acbg:#2a1a4d;--in:#0f0e20;--on:#14001a;--head:#211a42;--bgi:radial-gradient(1200px 600px at 15% -10%,#2a1456,transparent),radial-gradient(900px 500px at 100% 0,#10304f,transparent),#0a0a12}
 .themes{flex-wrap:wrap}
+/* 선택창(메용)은 좁은 칸에 넣지 않고 전체 폭 사용 */
+aside .f:has(select){grid-template-columns:minmax(0,1fr);gap:4px}
+aside .f select{width:100%;text-align:left}
 </style></head><body>
 <main>
 <header>
