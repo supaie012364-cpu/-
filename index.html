@@ -97,6 +97,9 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
     <label class="f"><span>쿠키</span><input id="g-cookie" type="number" value="12"></label>
   </div>
   <label class="chk"><input id="yeongme" type="checkbox" checked> 영메 (<span id="lbl-ym">공격력</span> ×1.04)</label>
+  <label class="chk"><input id="horn" type="checkbox"> <span id="lbl-horn">혼테일 버프</span></label>
+  <label class="chk"><input id="pink" type="checkbox"> <span id="lbl-pink">핑크빈 버프</span></label>
+  <p class="mut">혼테일·핑크빈 버프를 켜면 딸기우유와 렌보의 공격력은 적용되지 않습니다. 렌보 크확·크뎀은 그대로입니다.</p>
   <h3>스킬 데이터</h3>
   <div id="skills-edit" class="scroll"></div>
 </details>
@@ -201,8 +204,8 @@ function stats(job, p, B, buffed, rb, d) {
     main = FL(base * B.meyong) + p.mainExtra;
     if (job.kind === 'vip') sub = FL(20 * B.meyong) + p.subA;
     if (job.kind === 'rogue') sub = FL(25 * B.meyong) + p.subA + p.subB;
-    atk = FL((atk + B.dalgi + B.sangdal + B.bunno + B.cookie + p.etc) * B.yeongme);
-    if (rb) atk += B.rb - B.dalgi;
+    atk = FL((atk + B.dalgi + B.sangdal + B.bunno + B.cookie + (B.horn || 0) + (B.pink || 0) + p.etc) * B.yeongme);
+    if (rb && !B.noRb) atk += B.rb - B.dalgi;
   }
   main += d.main || 0;
   const wc = job.wc, ms = p.mastery / 100;
@@ -257,7 +260,7 @@ const $ = id => document.getElementById(id);
 const fmt = n => Math.round(n).toLocaleString('ko-KR');
 const pct = n => (n * 100).toFixed(1) + '%';
 const jobIds = Object.keys(JOBS);
-const GLOBAL_DEF = { ovr: true, ovCr: 10, ovCd: 20, halo: true, letterOn: false, letter: 5, meyong: 15, yeongme: true, target: 0 };
+const GLOBAL_DEF = { ovr: true, ovCr: 10, ovCd: 20, halo: true, letterOn: false, letter: 5, meyong: 15, yeongme: true, horn: false, pink: false, target: 0 };
 const BF_DEF = { rb: 30, dalgi: 20, sangdal: 20, bunno: 12, cookie: 12 };
 const atkName = j => JOBS[j].atkName || '공격력';
 let S = { v: 7, job: 'cap', cond: 'rb', skill: 0, bf: {}, add: { cr: 0, cd: 0, main: 0, atk: 0 }, g: { ...GLOBAL_DEF }, p: {}, sk: {} };
@@ -275,7 +278,8 @@ function save() {
 function buffs() {
   const g = S.g;
   const b = S.bf[S.job];
-  return { meyong: 1 + g.meyong / 100, yeongme: g.yeongme ? 1.04 : 1, rb: +b.rb, dalgi: +b.dalgi, sangdal: +b.sangdal, bunno: +b.bunno, cookie: +b.cookie };
+  const ev = JOBS[S.job].evan, food = g.horn || g.pink;
+  return { horn: g.horn ? (ev ? 40 : 30) : 0, pink: g.pink ? (ev ? 45 : 30) : 0, noRb: !!food, meyong: 1 + g.meyong / 100, yeongme: g.yeongme ? 1.04 : 1, rb: +b.rb, dalgi: food ? 0 : +b.dalgi, sangdal: +b.sangdal, bunno: +b.bunno, cookie: +b.cookie };
 }
 function skillsOf(j) {
   const ov = S.sk[j] || {};
@@ -324,7 +328,7 @@ function buildForm() {
   $('skills-edit').innerHTML = t + '</table>';
   ['rb', 'dalgi', 'sangdal', 'bunno', 'cookie'].forEach(k => $('g-' + k).value = S.bf[S.job][k]);
   $('lbl-bunno').textContent = j.bunnoName || '분노';
-  $('lbl-atk').textContent = atkName(S.job); $('lbl-ym').textContent = atkName(S.job);
+  $('lbl-atk').textContent = atkName(S.job); $('lbl-ym').textContent = atkName(S.job); { const ev = JOBS[S.job].evan; $('lbl-horn').textContent = `혼테일 버프 (${atkName(S.job)} +${ev ? 40 : 30})`; $('lbl-pink').textContent = `핑크빈 버프 (${atkName(S.job)} +${ev ? 45 : 30})`; }
   // skill selector for comparison
   $('cmp-skill').innerHTML = sks.map((s, i) => `<option value="${i}">${s.n}</option>`).join('');
   if (S.skill >= sks.length) S.skill = 0;
@@ -342,7 +346,7 @@ function readForm() {
   if (j.etcItems) { p.etcParts = j.etcItems.map((x, i) => $('f-etc' + i) ? num($('f-etc' + i).value) : x.v); p.etc = p.etcParts.reduce((s, v) => s + v, 0); }
   if ($('wb')) p.wb = $('wb').checked ? 1 : 0;
   const g = S.g;
-  g.ovr = $('ovr').checked; g.ovCr = num($('ovCr').value); g.ovCd = num($('ovCd').value); g.halo = $('halo').checked; g.yeongme = $('yeongme').checked;
+  g.ovr = $('ovr').checked; g.ovCr = num($('ovCr').value); g.ovCd = num($('ovCd').value); g.halo = $('halo').checked; g.yeongme = $('yeongme').checked; g.horn = $('horn').checked; g.pink = $('pink').checked;
   g.meyong = num($('meyong').value); g.letterOn = $('letterOn').checked; g.letter = num($('letter').value);
   ['rb', 'dalgi', 'sangdal', 'bunno', 'cookie'].forEach(k => S.bf[S.job][k] = num($('g-' + k).value));
   g.target = num($('target').value);
@@ -399,7 +403,7 @@ function init() {
 function fill() {
   $('jobs').innerHTML = jobIds.map(j => `<button class="job" data-j="${j}">${JOBS[j].name}</button>`).join('') + '<button class="job off" disabled>아란 (준비중)</button><button class="job off" disabled>듀얼블레이더 (준비중)</button>';
   const g = S.g;
-  $('ovr').checked = g.ovr; $('ovCr').value = g.ovCr; $('ovCd').value = g.ovCd; $('halo').checked = g.halo; $('yeongme').checked = g.yeongme; $('meyong').value = g.meyong;
+  $('ovr').checked = g.ovr; $('ovCr').value = g.ovCr; $('ovCd').value = g.ovCd; $('halo').checked = g.halo; $('yeongme').checked = g.yeongme; $('horn').checked = !!g.horn; $('pink').checked = !!g.pink; $('meyong').value = g.meyong;
   $('letterOn').checked = g.letterOn; $('letter').value = g.letter;
   $('target').value = g.target || ''; $('cmp-cond').value = S.cond;
   buildForm(); render();
