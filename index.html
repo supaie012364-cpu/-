@@ -72,6 +72,10 @@ h1{color:var(--ac)}
 
 .f>span,.lab,.tbl th{color:var(--fg)}
 .f small,.sub,.mut{color:var(--mut)}
+
+body{font-weight:500;-webkit-font-smoothing:auto;text-rendering:optimizeLegibility}
+input,select,button{font-weight:600}
+.job.off{font-weight:500}
 </style></head><body>
 <main>
 <header>
@@ -113,7 +117,7 @@ h1{color:var(--ac)}
   <label class="chk"><input id="yeongme" type="checkbox" checked> 영메 (<span id="lbl-ym">공격력</span> ×1.04)</label>
   <label class="chk"><input id="horn" type="checkbox"> <span id="lbl-horn">혼테일 버프</span></label>
   <label class="chk"><input id="pink" type="checkbox"> <span id="lbl-pink">핑크빈 버프</span></label>
-  <p class="mut">혼테일·핑크빈 버프를 켜면 딸기우유와 렌보의 공격력은 적용되지 않습니다. 렌보 크확·크뎀은 그대로입니다.</p>
+  <p class="mut">혼테일·핑크빈 버프는 하나만 선택할 수 있습니다. 켜면 딸기우유와 렌보의 공격력은 적용되지 않습니다. 렌보 크확·크뎀은 그대로입니다.</p>
   <h3>스킬 데이터</h3>
   <div id="skills-edit" class="scroll"></div>
 </details>
@@ -422,6 +426,7 @@ document.addEventListener('click', e => {
   const b = e.target.closest('.job');
   if (b && !b.disabled) { readForm(); S.job = b.dataset.j; S.skill = 0; buildForm(); render(); }
 });
+document.addEventListener('input', e => { if (e.target.id === 'horn' && e.target.checked) $('pink').checked = false; if (e.target.id === 'pink' && e.target.checked) $('horn').checked = false; });
 document.addEventListener('input', e => { if (e.target.matches('input,select') && !e.target.matches('aside input[type=number]')) { readForm(); render(); } });
 document.addEventListener('change', e => { if (e.target.matches('aside input[type=number]')) { readForm(); render(); } });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('aside input[type=number]')) { readForm(); render(); e.target.select(); } });
