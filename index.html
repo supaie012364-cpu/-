@@ -260,7 +260,8 @@ function skillRow(job, p, o, B, sk, cond, d) {
 function overview(job, p, B) {
   const cur = stats(job, p, B, false, false), full = stats(job, p, B, true, false), rb = stats(job, p, B, true, true);
   return { cur, full, rb,
-    perAtk: (cur.main * cur.wc + cur.sub) / 100, perMain: cur.wc * cur.atk / 100, perSub: cur.atk / 100 };
+    perAtk: (cur.main * cur.wc + cur.sub) / 100, perMain: cur.wc * cur.atk / 100, perSub: cur.atk / 100,
+    fAtk: (full.main * full.wc + full.sub) / 100, fMain: full.wc * full.atk / 100, fSub: full.atk / 100 };
 }
 
 function target(job, p, B, t) {
@@ -377,7 +378,8 @@ function render() {
   $('ov').innerHTML = [
     ['버프 적용 전 스공', ov.cur], ['풀버프 스공', ov.full], ['풀버프 + 렌보', ov.rb]
   ].map(([t, s]) => `<div class="card"><div class="lab">${t}</div><div class="big">${fmt(s.max)}</div><div class="sub">최소 ${fmt(s.min)}</div><div class="sub">${j.main} ${fmt(s.main)} · ${atkName(S.job) === '마력' ? '마력' : '공'} ${fmt(s.atk)}</div></div>`).join('');
-  $('eff').innerHTML = `${atkName(S.job)} 1당 <b>+${ov.perAtk.toFixed(1)}</b> · ${j.main} 1당 <b>+${ov.perMain.toFixed(1)}</b> · 부스탯 1당 <b>+${ov.perSub.toFixed(2)}</b> (최대 스공, 버프 전 기준)`;
+  const nm = atkName(S.job), f2 = x => x.toFixed(2);
+  $('eff').innerHTML = `<b>스탯당 스공 증가량</b> (최대 스공 기준)<br>버프 적용 전: ${nm} 1당 <b>+${f2(ov.perAtk)}</b> · ${j.main} 1당 <b>+${f2(ov.perMain)}</b> · 부스탯 1당 <b>+${f2(ov.perSub)}</b><br>풀버프 (렌보 제외): ${nm} 1당 <b>+${f2(ov.fAtk)}</b> · ${j.main} 1당 <b>+${f2(ov.fMain)}</b> · 부스탯 1당 <b>+${f2(ov.fSub)}</b>`;
   if (S.g.target > 0) {
     const t = target(j, p, B, S.g.target);
     $('tgt-out').innerHTML = `필요 ${atkName(S.job)} <b>${t.needAtk > 0 ? '+' + fmt(t.needAtk) : '충족'}</b> · 필요 ${j.main} <b>${t.needMain > 0 ? '+' + fmt(t.needMain) : '충족'}</b> <span class="mut">(둘 중 하나만 올릴 때)</span>`;
