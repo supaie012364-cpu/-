@@ -148,12 +148,12 @@ const SHARP = { cr: 0.15, cd: 1.4 }, RAINBOW = { cr: 0.1, cd: 0.1 };
 const HALO_CD = 0.03, LEVEL = 220;
 
 const JOBS = {
-  cap: { name: '캡틴', kind: 'cap', incName: '호밍 (데미지 증가, %)', wbText: '캐논 초당 100/60, 미사용 90/60', main: 'DEX', sub: 'STR', base: 18, wc: 5,
+  cap: { name: '캡틴', etcItems: [], kind: 'cap', incName: '호밍 (데미지 증가, %)', wbText: '캐논 초당 100/60, 미사용 90/60', main: 'DEX', sub: 'STR', base: 18, wc: 5,
     def: { mainExtra: 344, subA: 167, atk: 307, mastery: 60, boss: 24, inc: 20, selfCr: 0, selfCd: 0, etc: 0, cubeCr: 8, cubeCd: 0, wb: 1 },
     skills: [
       { n: '캐논 (4발)', m: 390, hits: 4, rate: p => p.wb ? 100 / 60 : 90 / 60 },
       { n: '래피드', m: 200, hits: 1, rate: 500 / 60 } ] },
-  vip: { name: '바이퍼', kind: 'vip', main: 'STR', sub: 'DEX', base: 2, wc: 5,
+  vip: { name: '바이퍼', etcItems: [{ n: '에너지차지', v: 20 }], kind: 'vip', main: 'STR', sub: 'DEX', base: 2, wc: 5,
     def: { mainExtra: 281, subA: 116, atk: 264, mastery: 60, boss: 24, inc: 0, selfCr: 30, selfCd: 80, etc: 20, cubeCr: 8, cubeCd: 15 },
     skills: [
       { n: '데몰 (8타)', m: 900, hits: 8, rate: 26 / 60 },
@@ -171,19 +171,19 @@ const JOBS = {
     skills: [
       { n: '새비지 (7타)', m: 180, hits: 7, rate: 100 / 60 },
       { n: '부스 (2타)', m: 500, hits: 2, rate: 90 / 60 } ] },
-  bow: { name: '보우마스터', kind: 'cap', buff: { bunno: 0 }, main: 'DEX', sub: 'STR', base: 18, wc: 5,
+  bow: { name: '보우마스터', etcItems: [{ n: '집중', v: 17.34 }], kind: 'cap', buff: { bunno: 0 }, main: 'DEX', sub: 'STR', base: 18, wc: 5,
     def: { mainExtra: 368, subA: 155, atk: 306, mastery: 90, boss: 24, inc: 0, selfCr: 40, selfCd: 100, etc: 17.34, cubeCr: 8, cubeCd: 15 },
     skills: [ { n: '폭시', m: 100, hits: 1, rate: 500 / 60 } ] },
   sin: { name: '신궁', kind: 'cap', main: 'DEX', sub: 'STR', base: 18, wc: 5,
     def: { mainExtra: 256, subA: 116, atk: 280, mastery: 90, boss: 24, inc: 0, selfCr: 40, selfCd: 100, etc: 0, cubeCr: 8, cubeCd: 0 },
     skills: [ { n: '스트 (4발)', m: 130, hits: 4, rate: 100 / 60 } ] },
-  dk: { name: '다크나이트', kind: 'cap', incName: '버서크 (데미지 증가, %)', incMode: 'mult', incHint: '240 입력 = 데미지 ×2.4', wbText: '버스터 초당 69/60, 미사용 61/60', buff: { bunno: 0 }, main: 'STR', sub: 'DEX', base: 18, wc: 5,
+  dk: { name: '다크나이트', etcItems: [{ n: '비홀더', v: 15 }, { n: '드래곤블러드', v: 12 }], kind: 'cap', incName: '버서크 (데미지 증가, %)', incMode: 'mult', incHint: '240 입력 = 데미지 ×2.4', wbText: '버스터 초당 69/60, 미사용 61/60', buff: { bunno: 0 }, main: 'STR', sub: 'DEX', base: 18, wc: 5,
     def: { mainExtra: 338, subA: 196, atk: 317, mastery: 80, boss: 24, inc: 240, selfCr: 0, selfCd: 0, etc: 27, cubeCr: 8, cubeCd: 20, wb: 1 },
     skills: [
       { n: '버스터 단일타겟 (3타, +8%)', m: 170, hits: 3, rate: p => p.wb ? 69 / 60 : 61 / 60, bonus: 8 },
       { n: '버스터 2타겟 (3타×2)', m: 170, hits: 6, rate: p => p.wb ? 69 / 60 : 61 / 60 },
       { n: '버스터 3타겟 (3타×3)', m: 170, hits: 9, rate: p => p.wb ? 69 / 60 : 61 / 60 } ] },
-  eva: { name: '에반', kind: 'cap', critMode: 'mul', sharpCd: 0.4, evan: true, incName: '엠플 (데미지 증가, %)', atkName: '마력', buff: { rb: 30, dalgi: 30, sangdal: 30, bunno: 20, cookie: 12 }, bunnoName: '메디테이션', main: 'INT', sub: 'LUK', base: 18, wc: 4.6,
+  eva: { name: '에반', etcItems: [{ n: '오닉스', v: 15 }], kind: 'cap', critMode: 'mul', sharpCd: 0.4, evan: true, incName: '엠플 (데미지 증가, %)', atkName: '마력', buff: { rb: 30, dalgi: 30, sangdal: 30, bunno: 20, cookie: 12 }, bunnoName: '메디테이션', main: 'INT', sub: 'LUK', base: 18, wc: 4.6,
     def: { mainExtra: 367, subA: 168, atk: 464, mastery: 90, boss: 24, inc: 20, selfCr: 30, selfCd: 50, etc: 15, cubeCr: 8, cubeCd: 20, evDmg: 10 },
     skills: [ { n: '일루전 (4타)', m: 140, hits: 4, rate: 68 / 60 } ] }
 };
@@ -306,7 +306,10 @@ function buildForm() {
   a += field('f-cubeCd', '큐브 크뎀 합 (%)', p.cubeCd, 1);
   a += field('f-inc', j.incName || '데미지 증가 (%)', p.inc, 1, j.incHint || '없는 직업은 0');
   if (j.evan) a += field('f-evDmg', '드래곤 퓨리 (데미지 증가, %)', p.evDmg, 1);
-  a += field('f-etc', '기타 버프 ' + atkName(S.job), p.etc, 1);
+  if (j.etcItems) {
+    const parts = (p.etcParts && p.etcParts.length === j.etcItems.length) ? p.etcParts : j.etcItems.map(x => x.v);
+    j.etcItems.forEach((x, i) => { a += field('f-etc' + i, `${x.n} (${atkName(S.job)})`, parts[i], 1); });
+  } else a += field('f-etc', '기타 버프 ' + atkName(S.job), p.etc, 1);
   $('adv').innerHTML = a;
   // skills table
   const sks = skillsOf(S.job);
@@ -336,6 +339,7 @@ function readForm() {
   const p = S.p[S.job], j = JOBS[S.job];
   const map = { level: 'f-level', evDmg: 'f-evDmg', mainExtra: 'f-mainExtra', subA: 'f-subA', subB: 'f-subB', atk: 'f-atk', mastery: 'f-mastery', boss: 'f-boss', inc: 'f-inc', selfCr: 'f-selfCr', selfCd: 'f-selfCd', cubeCr: 'f-cubeCr', cubeCd: 'f-cubeCd', etc: 'f-etc' };
   for (const k in map) { const el = $(map[k]); if (el) p[k] = num(el.value); }
+  if (j.etcItems) { p.etcParts = j.etcItems.map((x, i) => $('f-etc' + i) ? num($('f-etc' + i).value) : x.v); p.etc = p.etcParts.reduce((s, v) => s + v, 0); }
   if ($('wb')) p.wb = $('wb').checked ? 1 : 0;
   const g = S.g;
   g.ovr = $('ovr').checked; g.ovCr = num($('ovCr').value); g.ovCd = num($('ovCd').value); g.halo = $('halo').checked; g.yeongme = $('yeongme').checked;
