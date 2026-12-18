@@ -205,7 +205,6 @@ aside .f select{width:100%;text-align:left}
     <label class="f"><span>오버로드링 크확 (%)</span><input id="ovCr" type="number" value="10"></label>
     <label class="f"><span>오버로드링 크뎀 (%)</span><input id="ovCd" type="number" value="20"></label>
   </div>
-  <label class="chk"><input id="ovr" type="checkbox" checked> 오버로드링 적용</label>
   <label class="chk"><input id="halo" type="checkbox" checked> 헤일로 (크뎀 +3%)</label>
 </section>
 <details open>
@@ -489,7 +488,7 @@ function readForm() {
   if (j.etcItems) { p.etcParts = j.etcItems.map((x, i) => $('f-etc' + i) ? num($('f-etc' + i).value) : x.v); p.etc = p.etcParts.reduce((s, v) => s + v, 0); }
   if ($('wb')) p.wb = $('wb').checked ? 1 : 0;
   const g = S.g;
-  g.ovr = $('ovr').checked; g.ovCr = num($('ovCr').value); g.ovCd = num($('ovCd').value); g.halo = $('halo').checked; g.yeongme = $('yeongme').checked; g.horn = $('horn').checked; g.pink = $('pink').checked; ['rb', 'dalgi', 'sangdal', 'bunno', 'cookie'].forEach(k => g['on_' + k] = $('on-' + k).checked);
+  g.ovr = true; g.ovCr = num($('ovCr').value); g.ovCd = num($('ovCd').value); g.halo = $('halo').checked; g.yeongme = $('yeongme').checked; g.horn = $('horn').checked; g.pink = $('pink').checked; ['rb', 'dalgi', 'sangdal', 'bunno', 'cookie'].forEach(k => g['on_' + k] = $('on-' + k).checked);
   g.meyong = num($('meyong').value); g.letterOn = $('letterOn').checked; g.letter = num($('letter').value);
   ['rb', 'dalgi', 'sangdal', 'bunno', 'cookie'].forEach(k => S.bf[S.job][k] = num($('g-' + k).value));
   g.target = num($('target').value);
@@ -554,7 +553,7 @@ function init() {
 function fill() {
   $('jobs').innerHTML = jobIds.map(j => `<button class="job" data-j="${j}">${JOBS[j].name}${JOBS[j].unfinished ? ' (미완성)' : ''}</button>`).join('') + '<button class="job off" disabled>아란 (준비중)</button>';
   const g = S.g;
-  $('ovr').checked = g.ovr; $('ovCr').value = g.ovCr; $('ovCd').value = g.ovCd; $('halo').checked = g.halo; $('yeongme').checked = g.yeongme; $('horn').checked = !!g.horn; $('pink').checked = !!g.pink; ['rb', 'dalgi', 'sangdal', 'bunno', 'cookie'].forEach(k => $('on-' + k).checked = g['on_' + k] !== false); $('meyong').value = g.meyong;
+  $('ovCr').value = g.ovCr; $('ovCd').value = g.ovCd; $('halo').checked = g.halo; $('yeongme').checked = g.yeongme; $('horn').checked = !!g.horn; $('pink').checked = !!g.pink; ['rb', 'dalgi', 'sangdal', 'bunno', 'cookie'].forEach(k => $('on-' + k).checked = g['on_' + k] !== false); $('meyong').value = g.meyong;
   $('letterOn').checked = g.letterOn; $('letter').value = g.letter;
   $('target').value = g.target || '';
   buildForm(); render();
