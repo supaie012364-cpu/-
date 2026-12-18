@@ -377,7 +377,7 @@ function target(job, p, B, t) {
 const $ = id => document.getElementById(id);
 const fmt = n => Math.round(n).toLocaleString('ko-KR');
 const pct = n => (n * 100).toFixed(1) + '%';
-const jobIds = Object.keys(JOBS);
+const jobIds = ['dk', 'bow', 'sin', 'nar', 'sha', 'dbl', 'cap', 'vip', 'eva'];
 const GLOBAL_DEF = { ovr: true, ovCr: 10, ovCd: 20, halo: true, letterOn: false, letter: 5, meyong: 15, yeongme: true, horn: false, pink: false, target: 0 };
 const BF_DEF = { rb: 30, dalgi: 20, sangdal: 20, bunno: 12, cookie: 12 };
 const atkName = j => JOBS[j].atkName || '공격력';
