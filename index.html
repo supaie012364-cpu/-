@@ -60,7 +60,6 @@ footer{margin-top:26px;font-size:13px;line-height:1.65}
   <h2><span id="jobname"></span> 스탯 입력</h2>
   <div id="form" class="grid"></div>
   <p class="mut" id="stat-note"></p>
-  <label class="chk" id="wb-wrap"><input id="wb" type="checkbox" checked> 윈드부스터 사용 (버스터 초당 69/60, 미사용 61/60)</label>
 </section>
 
 <section>
@@ -73,6 +72,7 @@ footer{margin-top:26px;font-size:13px;line-height:1.65}
 <section>
   <h2>스킬별 DPS</h2>
   <p class="mut">풀버프 기준(메용·영메·딸기·상딸·분노·쿠키). 샤프+렌보는 렌보 공격력 +30 포함.</p>
+  <label class="chk" id="wb-wrap"><input id="wb" type="checkbox" checked> 윈드부스터 사용 (버스터 초당 69/60, 미사용 61/60)</label>
   <div id="dps"></div>
 </section>
 
@@ -113,7 +113,7 @@ footer{margin-top:26px;font-size:13px;line-height:1.65}
     <label class="f"><span>오버로드링 크뎀 (%)</span><input id="ovCd" type="number" value="20"></label>
   </div>
   <label class="chk"><input id="ovr" type="checkbox" checked> 오버로드링 적용</label>
-  <label class="chk"><input id="halo" type="checkbox"> 헤일로 (크뎀 +3%)</label>
+  <label class="chk"><input id="halo" type="checkbox" checked> 헤일로 (크뎀 +3%)</label>
   <h3>레터링 (모든 직업)</h3>
   <div class="grid"><label class="f"><span>레터링 데미지 (%)</span><input id="letter" type="number" value="5"></label></div>
   <label class="chk"><input id="letterOn" type="checkbox"> 레터링 적용</label>
@@ -244,20 +244,20 @@ const $ = id => document.getElementById(id);
 const fmt = n => Math.round(n).toLocaleString('ko-KR');
 const pct = n => (n * 100).toFixed(1) + '%';
 const jobIds = Object.keys(JOBS);
-const GLOBAL_DEF = { ovr: true, ovCr: 10, ovCd: 20, halo: false, letterOn: false, letter: 5, meyong: 15, yeongme: true, target: 0 };
+const GLOBAL_DEF = { ovr: true, ovCr: 10, ovCd: 20, halo: true, letterOn: false, letter: 5, meyong: 15, yeongme: true, target: 0 };
 const BF_DEF = { rb: 30, dalgi: 20, sangdal: 20, bunno: 12, cookie: 12 };
 const atkName = j => JOBS[j].atkName || '공격력';
-let S = { v: 4, job: 'cap', cond: 'rb', skill: 0, bf: {}, add: { cr: 0, cd: 0, main: 0, atk: 0 }, g: { ...GLOBAL_DEF }, p: {}, sk: {} };
+let S = { v: 5, job: 'cap', cond: 'rb', skill: 0, bf: {}, add: { cr: 0, cd: 0, main: 0, atk: 0 }, g: { ...GLOBAL_DEF }, p: {}, sk: {} };
 
 function load(st) {
-  if (st && st.v === 4 && st.job && JOBS[st.job]) S = Object.assign(S, st);
+  if (st && st.v === 5 && st.job && JOBS[st.job]) S = Object.assign(S, st);
   S.g = Object.assign({}, GLOBAL_DEF, S.g);
   S.add = Object.assign({ cr: 0, cd: 0, main: 0, atk: 0 }, S.add || {});
   jobIds.forEach(j => { S.p[j] = Object.assign({}, JOBS[j].def, S.p[j] || {}); S.bf[j] = Object.assign({}, BF_DEF, JOBS[j].buff || {}, S.bf[j] || {}); });
 }
 function save() {
   try { window.claude?.hot?.snapshot(() => S); } catch (e) {}
-  try { localStorage.setItem('rona-calc4', JSON.stringify(S)); } catch (e) {}
+  try { localStorage.setItem('rona-calc5', JSON.stringify(S)); } catch (e) {}
 }
 function buffs() {
   const g = S.g;
@@ -374,8 +374,8 @@ function render() {
 }
 function init() {
   let saved = null;
-  try { saved = JSON.parse(localStorage.getItem('rona-calc4') || 'null'); } catch (e) {}
-  const start = d => { load(d && d.v === 4 ? d : saved); fill(); };
+  try { saved = JSON.parse(localStorage.getItem('rona-calc5') || 'null'); } catch (e) {}
+  const start = d => { load(d && d.v === 5 ? d : saved); fill(); };
   if (window.claude?.hot?.ready) window.claude.hot.ready(d => start(d)); else start(null);
 }
 function fill() {
