@@ -109,12 +109,6 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
   <div class="tgt"><label class="f"><span>목표 최대 스공</span><input id="target" type="number" inputmode="numeric" placeholder="예: 23000"></label><div id="tgt-out" class="note"></div></div>
 </section>
 <section>
-  <h2>스킬별 DPS</h2>
-  <p class="mut">풀버프 기준(메용·영메·딸기·상딸·분노·쿠키). 샤프+렌보는 렌보 공격력 +30 포함.</p>
-  <label class="chk" id="wb-wrap"><input id="wb" type="checkbox" checked> 윈드부스터 사용 (<span id="wb-text"></span>)</label>
-  <div id="dps"></div>
-</section>
-<section>
   <h2>효율 비교</h2>
   <div class="row">
     <label class="f"><span>스킬</span><select id="cmp-skill"></select></label>
@@ -128,6 +122,12 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
     <label class="f"><span>추가 <b id="lbl-atk">공격력</b></span><input id="add-atk" type="number" value="0"></label>
   </div>
   <p class="mut">추가할 옵션 수치를 직접 입력하면 DPS가 몇 % 오르는지 계산합니다. 큐브, 장비 교체 비교에 씁니다.</p>
+</section>
+<section>
+  <h2>스킬별 DPS</h2>
+  <p class="mut">풀버프 기준(메용·영메·딸기·상딸·분노·쿠키). 샤프+렌보는 렌보 공격력 +30 포함.</p>
+  <label class="chk" id="wb-wrap"><input id="wb" type="checkbox" checked> 윈드부스터 사용 (<span id="wb-text"></span>)</label>
+  <div id="dps"></div>
 </section>
 </div>
 </div>
