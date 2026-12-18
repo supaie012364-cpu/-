@@ -562,7 +562,7 @@ document.addEventListener('click', e => {
   if (b && !b.disabled) { readForm(); S.job = b.dataset.j; S.skill = 0; buildForm(); render(); }
 });
 document.addEventListener('input', e => { if (e.target.classList && e.target.classList.contains('pk')) { (S.pk[S.job] = S.pk[S.job] || {})[e.target.dataset.i] = +e.target.value; buildForm(); } });
-document.addEventListener('input', e => { if (e.target.id === 'horn' && e.target.checked) $('pink').checked = false; if (e.target.id === 'pink' && e.target.checked) $('horn').checked = false; });
+document.addEventListener('input', e => { const ex = ['horn', 'pink', 'on-dalgi']; if (ex.includes(e.target.id) && e.target.checked) ex.forEach(i => { if (i !== e.target.id) $(i).checked = false; }); });
 document.addEventListener('input', e => { if (e.target.matches('input,select') && !e.target.matches('aside input[type=number]')) { readForm(); render(); } });
 document.addEventListener('change', e => { if (e.target.matches('aside input[type=number]')) { readForm(); render(); } });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('aside input[type=number]')) { readForm(); render(); e.target.select(); } });
