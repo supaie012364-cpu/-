@@ -72,7 +72,7 @@ footer{margin-top:26px;font-size:13px;line-height:1.65}
 <section>
   <h2>스킬별 DPS</h2>
   <p class="mut">풀버프 기준(메용·영메·딸기·상딸·분노·쿠키). 샤프+렌보는 렌보 공격력 +30 포함.</p>
-  <label class="chk" id="wb-wrap"><input id="wb" type="checkbox" checked> 윈드부스터 사용 (버스터 초당 69/60, 미사용 61/60)</label>
+  <label class="chk" id="wb-wrap"><input id="wb" type="checkbox" checked> 윈드부스터 사용 (<span id="wb-text"></span>)</label>
   <div id="dps"></div>
 </section>
 
@@ -135,10 +135,10 @@ const SHARP = { cr: 0.15, cd: 1.4 }, RAINBOW = { cr: 0.1, cd: 0.1 };
 const HALO_CD = 0.03, LEVEL = 220;
 
 const JOBS = {
-  cap: { name: '캡틴', kind: 'cap', main: 'DEX', sub: 'STR', base: 18, wc: 5,
-    def: { mainExtra: 344, subA: 167, atk: 307, mastery: 60, boss: 24, inc: 20, selfCr: 0, selfCd: 0, etc: 0, cubeCr: 8, cubeCd: 0 },
+  cap: { name: '캡틴', kind: 'cap', wbText: '캐논 초당 100/60, 미사용 90/60', main: 'DEX', sub: 'STR', base: 18, wc: 5,
+    def: { mainExtra: 344, subA: 167, atk: 307, mastery: 60, boss: 24, inc: 20, selfCr: 0, selfCd: 0, etc: 0, cubeCr: 8, cubeCd: 0, wb: 1 },
     skills: [
-      { n: '캐논 (4발)', m: 390, hits: 4, rate: 100 / 60 },
+      { n: '캐논 (4발)', m: 390, hits: 4, rate: p => p.wb ? 100 / 60 : 90 / 60 },
       { n: '래피드', m: 200, hits: 1, rate: 500 / 60 } ] },
   vip: { name: '바이퍼', kind: 'vip', main: 'STR', sub: 'DEX', base: 2, wc: 5,
     def: { mainExtra: 281, subA: 116, atk: 264, mastery: 60, boss: 24, inc: 0, selfCr: 30, selfCd: 80, etc: 20, cubeCr: 8, cubeCd: 15 },
@@ -164,7 +164,7 @@ const JOBS = {
   sin: { name: '신궁', kind: 'cap', main: 'DEX', sub: 'STR', base: 18, wc: 5,
     def: { mainExtra: 256, subA: 116, atk: 280, mastery: 90, boss: 24, inc: 0, selfCr: 40, selfCd: 100, etc: 0, cubeCr: 8, cubeCd: 0 },
     skills: [ { n: '스트 (4발)', m: 130, hits: 4, rate: 100 / 60 } ] },
-  dk: { name: '닼나', kind: 'cap', buff: { bunno: 0 }, main: 'STR', sub: 'DEX', base: 18, wc: 5,
+  dk: { name: '닼나', kind: 'cap', wbText: '버스터 초당 69/60, 미사용 61/60', buff: { bunno: 0 }, main: 'STR', sub: 'DEX', base: 18, wc: 5,
     def: { mainExtra: 338, subA: 196, atk: 317, mastery: 80, boss: 24, inc: 140, selfCr: 0, selfCd: 0, etc: 27, cubeCr: 8, cubeCd: 20, wb: 1 },
     skills: [
       { n: '버스터 단일타겟 (3타, +8%)', m: 170, hits: 3, rate: p => p.wb ? 69 / 60 : 61 / 60, bonus: 8 },
@@ -312,7 +312,7 @@ function buildForm() {
   $('cmp-skill').innerHTML = sks.map((s, i) => `<option value="${i}">${s.n}</option>`).join('');
   if (S.skill >= sks.length) S.skill = 0;
   $('cmp-skill').value = S.skill;
-  $('wb-wrap').style.display = S.job === 'dk' ? '' : 'none';
+  $('wb-wrap').style.display = j.wbText ? '' : 'none'; $('wb-text').textContent = j.wbText || '';
   $('wb').checked = !!p.wb;
   document.querySelectorAll('.job').forEach(b => b.classList.toggle('on', b.dataset.j === S.job));
   $('jobname').textContent = j.name;
