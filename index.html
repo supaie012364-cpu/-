@@ -82,6 +82,8 @@ input,select,button{font-weight:600}
 .tools button{border:1px solid var(--ac);background:var(--card);color:var(--ac);border-radius:10px;padding:8px 14px;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
 .tools button:hover{background:var(--acbg)}
 #tool-msg{min-height:1.4em;margin:0;text-align:right}
+
+.warn{border:2px dashed var(--ac);background:var(--acbg);color:var(--fg);border-radius:12px;padding:12px 16px;font-size:16px;font-weight:600;margin:0 0 14px}
 </style></head><body>
 <main>
 <header>
@@ -95,6 +97,7 @@ input,select,button{font-weight:600}
   </div>
 </header>
 <div id="jobs" class="jobs"></div>
+<div id="unfinished" class="warn" style="display:none"></div>
 
 <div class="layout">
 <aside>
@@ -215,6 +218,14 @@ const JOBS = {
   eva: { name: '에반', etcItems: [{ n: '오닉스', v: 15 }], kind: 'cap', critMode: 'mul', sharpCd: 0.4, evan: true, incName: '엠플 (데미지 증가, %)', atkName: '마력', buff: { rb: 30, dalgi: 30, sangdal: 30, bunno: 20, cookie: 12 }, bunnoName: '메디테이션', main: 'INT', sub: 'LUK', base: 18, wc: 4.6,
     def: { mainExtra: 367, subA: 168, atk: 464, mastery: 90, boss: 24, inc: 20, selfCr: 30, selfCd: 50, etc: 15, cubeCr: 8, cubeCd: 20, evDmg: 10 },
     skills: [ { n: '일루전 (4타)', m: 140, hits: 4, rate: 68 / 60 } ] }
+  ,dbl: { name: '듀얼블레이더', unfinished: true, kind: 'rogue', main: 'LUK', sub: 'DEX+STR', base: -3, wc: 3.6, wf: (0.614 + 0.441) / 2,
+    sharpCr: 0.35, sharpCd: 3.5, condNames: { sharp: '쏜즈', base: '노쏜즈', rb: '쏜즈+렌보' },
+    def: { mainExtra: 354, subA: 154, subB: 103, atk: 393, mastery: 60, boss: 24, inc: 60, selfCr: 0, selfCd: 0, etc: 0, cubeCr: 8, cubeCd: 15 },
+    skills: [
+      { n: '사슬 (1타)', m: 250, hits: 2, rate: 1 },
+      { n: '사슬 (15타, 미러이미징 포함)', m: 250, hits: 12.3, hitsMin: 4.5, rate: 1 },
+      { n: '팬텀블로우 (1타)', m: 115, hits: 2, rate: 1.67 },
+      { n: '팬텀블로우 (6타, 미러이미징 포함)', m: 115, hits: 7.8, rate: 1.67 } ] }
 };
 
 // 스탯 계산. buffed: 풀버프 여부 / extraMain, extraAtk: 비교용 증가분
@@ -245,7 +256,7 @@ function crit(job, p, o, cond, d) {
   const ov = o.ovr;
   let cr = p.selfCr / 100 + (p.cubeCr + (d.cr || 0)) / 100 + (ov ? o.ovCr / 100 : 0);
   let cd = p.selfCd / 100 + (p.cubeCd + (d.cd || 0)) / 100 + (ov ? o.ovCd / 100 : 0) + (o.halo ? HALO_CD : 0);
-  if (cond === 'sharp' || cond === 'rb') { cr += SHARP.cr; cd += (job.sharpCd != null ? job.sharpCd : SHARP.cd); }
+  if (cond === 'sharp' || cond === 'rb') { cr += (job.sharpCr != null ? job.sharpCr : SHARP.cr); cd += (job.sharpCd != null ? job.sharpCd : SHARP.cd); }
   if (cond === 'rb') { cr += RAINBOW.cr; cd += RAINBOW.cd; }
   return { cr: Math.min(1, cr), cd };
 }
@@ -262,15 +273,16 @@ function skillRow(job, p, o, B, sk, cond, d) {
   const m = sk.m / 100, rate = typeof sk.rate === 'function' ? sk.rate(p) : sk.rate;
   const { cr, cd } = crit(job, p, o, cond, d);
   // 시트 방식: 크리 안 터질 때의 데미지는 렌보 없는 풀버프 스공 기준
-  const nc = (S0.max + S0.min) / 2 * m * k * sk.hits;
-  const ncOwn = (S.max + S.min) / 2 * m * k * sk.hits;
-  const cv = (S.max + S.min) / 2 * (job.critMode === 'mul' ? m * (1 + cd) : m + cd) * k * sk.hits;
+  const wf = job.wf || 1, h = sk.hits, hm = sk.hitsMin != null ? sk.hitsMin : sk.hits;
+  const avg = (X, mult) => (X.max * wf * h + X.min * wf * hm) / 2 * mult * k;
+  const nc = avg(S0, m);
+  const cv = avg(S, job.critMode === 'mul' ? m * (1 + cd) : m + cd);
   const one = cond === 'nocrit' ? nc : cv * cr + nc * (1 - cr);
   if (sk.snipe) {
     const tot = one * p.snipeN + p.snipeDmg;
-    return { cr, cd, max: S.max * m * k * sk.hits, min: S.min * m * k * sk.hits, one: tot, dps: tot / p.cycle, rate: 1 / p.cycle };
+    return { cr, cd, max: S.max * wf * m * k * h, min: S.min * wf * m * k * hm, one: tot, dps: tot / p.cycle, rate: 1 / p.cycle };
   }
-  return { cr, cd, max: S.max * m * k * sk.hits, min: S.min * m * k * sk.hits, one, dps: one * rate, rate };
+  return { cr, cd, max: S.max * wf * m * k * h, min: S.min * wf * m * k * hm, one, dps: one * rate, rate };
 }
 
 function overview(job, p, B) {
@@ -358,7 +370,7 @@ function buildForm() {
   sks.forEach((s, i) => {
     const r = typeof s.rate === 'function' ? s.rate(p) : s.rate;
     t += `<tr><td>${s.n}</td><td><input class="sk" data-i="${i}" data-k="m" type="number" step="1" value="${s.m}"></td>
-      <td>${s.pick ? `<span class="mut">${s.hits} (선택)</span>` : `<input class="sk" data-i="${i}" data-k="hits" type="number" step="1" value="${s.hits}">`}</td>
+      <td>${s.pick ? `<span class="mut">${s.hits} (선택)</span>` : s.hitsMin != null ? `<input class="sk" data-i="${i}" data-k="hits" type="number" step="0.1" value="${s.hits}" title="최대 스공 기준 타수"><input class="sk" data-i="${i}" data-k="hitsMin" type="number" step="0.1" value="${s.hitsMin}" title="최소 스공 기준 타수" style="margin-top:6px">` : `<input class="sk" data-i="${i}" data-k="hits" type="number" step="${s.hits % 1 ? 0.1 : 1}" value="${s.hits}">`}</td>
       <td>${s.snipe ? '<span class="mut">사이클</span>' : typeof s.rate === 'function' ? `<span class="mut">${r.toFixed(3)}</span>` : `<input class="sk" data-i="${i}" data-k="rate" data-def="${(+r).toFixed(5)}" type="number" step="0.01" value="${(+r).toFixed(5)}">`}</td>
       <td><input class="sk" data-i="${i}" data-k="bonus" type="number" step="1" value="${s.bonus || 0}"></td></tr>`;
   });
@@ -372,6 +384,8 @@ function buildForm() {
   $('cmp-skill').innerHTML = sks.map((s, i) => `<option value="${i}">${s.n}</option>`).join('');
   if (S.skill >= sks.length) S.skill = 0;
   $('cmp-skill').value = S.skill;
+  { const cn = j.condNames || {}; const co = $('cmp-cond').options; co[0].textContent = (cn.base ? cn.base : '기본(노샤프)'); co[1].textContent = cn.sharp || '샤프'; co[2].textContent = cn.rb || '샤프+렌보'; }
+  { const w = $('unfinished'); w.style.display = j.unfinished ? '' : 'none'; w.textContent = j.unfinished ? `${j.name}은(는) 미완성입니다. 시트에서 연구 중인 수치를 그대로 옮겼고, 수치는 조정될 수 있습니다.` : ''; }
   $('wb-wrap').style.display = j.wbText ? '' : 'none'; $('wb-text').textContent = j.wbText || '';
   $('wb').checked = !!p.wb;
   document.querySelectorAll('.job').forEach(b => b.classList.toggle('on', b.dataset.j === S.job));
@@ -413,7 +427,8 @@ function render() {
   let h = '';
   sks.forEach(sk => {
     h += `<h3>${sk.pick ? `${sk.pn} <select class="pk" data-i="${sks.indexOf(sk)}">${sk.pick.map(n => `<option value="${n}"${n === sk.sel ? ' selected' : ''}>${n}타</option>`).join('')}</select>` : sk.n}</h3><div class="scroll"><table class="tbl"><tr><th>조건</th><th>크확</th><th>크뎀</th><th>1회 평균</th><th>DPS</th></tr>`;
-    CONDS.forEach(([c, nm]) => {
+    CONDS.forEach(([c, nm0]) => {
+      const nm = (j.condNames || {})[c] || nm0;
       const r = skillRow(j, p, o, B, sk, c);
       h += `<tr><td>${nm}</td><td>${c === 'nocrit' ? '-' : pct(r.cr)}</td><td>${c === 'nocrit' ? '-' : '+' + pct(r.cd)}</td><td>${fmt(r.one)}</td><td><b>${fmt(r.dps)}</b></td></tr>`;
     });
@@ -441,7 +456,7 @@ function init() {
   if (window.claude?.hot?.ready) window.claude.hot.ready(d => start(d)); else start(null);
 }
 function fill() {
-  $('jobs').innerHTML = jobIds.map(j => `<button class="job" data-j="${j}">${JOBS[j].name}</button>`).join('') + '<button class="job off" disabled>아란 (준비중)</button><button class="job off" disabled>듀얼블레이더 (준비중)</button>';
+  $('jobs').innerHTML = jobIds.map(j => `<button class="job" data-j="${j}">${JOBS[j].name}${JOBS[j].unfinished ? ' (미완성)' : ''}</button>`).join('') + '<button class="job off" disabled>아란 (준비중)</button>';
   const g = S.g;
   $('ovr').checked = g.ovr; $('ovCr').value = g.ovCr; $('ovCd').value = g.ovCd; $('halo').checked = g.halo; $('yeongme').checked = g.yeongme; $('horn').checked = !!g.horn; $('pink').checked = !!g.pink; $('meyong').value = g.meyong;
   $('letterOn').checked = g.letterOn; $('letter').value = g.letter;
