@@ -134,7 +134,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
 
 <footer class="mut">
   <p>계산식: 최대 스공 = (주스탯 × 무기상수 + 부스탯) × 공격력 / 100. 최소 스공은 주스탯에 0.9 × 숙련도를 곱합니다. 스킬 데미지는 스공 × 배율 × (1+데미지증가) × (1+보스공격력)입니다. 크리티컬은 배율에 크뎀을 더하고, 크확으로 평균을 냅니다.</p>
-  <p>에반은 다른 직업과 계산이 다릅니다. 크리티컬 데미지는 배율에 곱하고, 에반 전용 데미지를 곱하며, 마력 기준에 최소 데미지는 실제 숙련도 90%를 씁니다. 샤프 크뎀은 40%이고 버프는 딸기우유 30, 상딸 30, 엠플 20입니다.</p><p>렌보는 딸기우유를 대신해 적용됩니다. 시트 계산식 그대로입니다.</p><p>바이퍼 피스트+드스 사이클 합산, 트랜스폼 보정, 신궁 스나 사이클은 아직 넣지 않았습니다. 아란, 듀블은 연구 후 추가합니다.</p>
+  <p>에반은 다른 직업과 계산이 다릅니다. 크리티컬 데미지는 배율에 곱하고, 데미지 증가 2(10%)를 데미지 증가 1(20%)과 따로 곱하며, 마력 기준에 최소 데미지는 실제 숙련도 90%를 씁니다. 샤프 크뎀은 40%이고 버프는 딸기우유 30, 상딸 30, 엠플 20입니다.</p><p>렌보는 딸기우유를 대신해 적용됩니다. 시트 계산식 그대로입니다.</p><p>바이퍼 피스트+드스 사이클 합산, 트랜스폼 보정, 신궁 스나 사이클은 아직 넣지 않았습니다. 아란, 듀얼블레이더는 연구 후 추가합니다.</p>
 </footer>
 </main>
 
@@ -177,13 +177,13 @@ const JOBS = {
   sin: { name: '신궁', kind: 'cap', main: 'DEX', sub: 'STR', base: 18, wc: 5,
     def: { mainExtra: 256, subA: 116, atk: 280, mastery: 90, boss: 24, inc: 0, selfCr: 40, selfCd: 100, etc: 0, cubeCr: 8, cubeCd: 0 },
     skills: [ { n: '스트 (4발)', m: 130, hits: 4, rate: 100 / 60 } ] },
-  dk: { name: '다크나이트', kind: 'cap', incName: '버서크 (데미지 배율, %)', incMode: 'mult', incHint: '240 입력 = 데미지 ×2.4', wbText: '버스터 초당 69/60, 미사용 61/60', buff: { bunno: 0 }, main: 'STR', sub: 'DEX', base: 18, wc: 5,
+  dk: { name: '다크나이트', kind: 'cap', incName: '버서크 (데미지 증가, %)', incMode: 'mult', incHint: '240 입력 = 데미지 ×2.4', wbText: '버스터 초당 69/60, 미사용 61/60', buff: { bunno: 0 }, main: 'STR', sub: 'DEX', base: 18, wc: 5,
     def: { mainExtra: 338, subA: 196, atk: 317, mastery: 80, boss: 24, inc: 240, selfCr: 0, selfCd: 0, etc: 27, cubeCr: 8, cubeCd: 20, wb: 1 },
     skills: [
       { n: '버스터 단일타겟 (3타, +8%)', m: 170, hits: 3, rate: p => p.wb ? 69 / 60 : 61 / 60, bonus: 8 },
       { n: '버스터 2타겟 (3타×2)', m: 170, hits: 6, rate: p => p.wb ? 69 / 60 : 61 / 60 },
       { n: '버스터 3타겟 (3타×3)', m: 170, hits: 9, rate: p => p.wb ? 69 / 60 : 61 / 60 } ] },
-  eva: { name: '에반', kind: 'cap', critMode: 'mul', sharpCd: 0.4, evan: true, atkName: '마력', buff: { rb: 30, dalgi: 30, sangdal: 30, bunno: 20, cookie: 12 }, bunnoName: '엠플', main: 'INT', sub: 'LUK', base: 18, wc: 4.6,
+  eva: { name: '에반', kind: 'cap', critMode: 'mul', sharpCd: 0.4, evan: true, incName: '데미지 증가 1 (%)', atkName: '마력', buff: { rb: 30, dalgi: 30, sangdal: 30, bunno: 20, cookie: 12 }, bunnoName: '엠플', main: 'INT', sub: 'LUK', base: 18, wc: 4.6,
     def: { mainExtra: 367, subA: 168, atk: 464, mastery: 90, boss: 24, inc: 20, selfCr: 30, selfCd: 50, etc: 15, cubeCr: 8, cubeCd: 20, evDmg: 10 },
     skills: [ { n: '일루전 (4타)', m: 140, hits: 4, rate: 68 / 60 } ] }
 };
@@ -306,7 +306,7 @@ function buildForm() {
   a += field('f-selfCd', '자체 크뎀 (%)', p.selfCd, 1);
   a += field('f-cubeCr', '큐브 크확 합 (%)', p.cubeCr, 1);
   a += field('f-cubeCd', '큐브 크뎀 합 (%)', p.cubeCd, 1);
-  if (j.evan) a += field('f-evDmg', '에반 전용 데미지 (%)', p.evDmg, 1);
+  if (j.evan) a += field('f-evDmg', '데미지 증가 2 (%)', p.evDmg, 1);
   $('adv').innerHTML = a;
   // skills table
   const sks = skillsOf(S.job);
