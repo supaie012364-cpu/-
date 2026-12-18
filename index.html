@@ -198,6 +198,10 @@ aside .f select{width:100%;text-align:left}
 
 .upd{margin:2px 0 4px;font-size:13px;font-weight:700;color:var(--ac)}
 .rbinfo{grid-column:1/-1;font-size:13px;color:var(--mut);font-weight:600;margin:-4px 0 2px 26px}
+
+.l2{display:block;font-size:13px;font-weight:600;color:var(--mut);line-height:1.3;margin-top:1px}
+.buf:has(.l2){align-items:flex-start}
+.buf:has(.l2) .chk{align-items:flex-start}
 </style></head><body>
 <main>
 <header>
@@ -237,7 +241,6 @@ aside .f select{width:100%;text-align:left}
   <div class="grid">
     <label class="f"><span>메용</span><select id="meyong"><option value="5">메용10 (5%)</option><option value="10">메용20 (10%)</option><option value="15">메용30 (15%)</option></select></label>
     <div class="buf"><label class="chk"><input id="on-rb" type="checkbox" checked> <span id="lbl-rb">렌보 (딸기우유 대신)</span></label><input id="g-rb" type="hidden"></div>
-    <div class="rbinfo">크확 10% + 크뎀 10%</div>
     <div class="buf"><label class="chk"><input id="on-sangdal" type="checkbox" checked> <span id="lbl-sangdal">상딸</span></label><input id="g-sangdal" type="hidden"></div>
     <div class="buf"><label class="chk"><input id="on-bunno" type="checkbox" checked> <span id="lbl-bunno">분노</span></label><input id="g-bunno" type="hidden"></div>
     <div class="buf"><label class="chk"><input id="on-cookie" type="checkbox" checked> <span id="lbl-cookie">쿠키</span></label><input id="g-cookie" type="hidden"></div>
@@ -494,7 +497,8 @@ function buildForm() {
   if (j.skills.some(s => s.snipe)) snipeHtml = '<h3>스나이핑 추가 데미지</h3><div class="grid">' + field('f-snipeDmg', '스나이핑 데미지 (1회)', p.snipeDmg, 1000) + field('f-snipeN', '사이클 내 스트레이프 횟수', p.snipeN, 1) + field('f-cycle', '딜 사이클 (초)', p.cycle, 0.01) + '</div><p class="mut">스나이핑 포함 DPS = (스트레이프 1회 평균 × 횟수 + 스나이핑 데미지) ÷ 사이클 초. 스나이핑 데미지는 직접 입력합니다.</p>';
   $('skills-edit').innerHTML = t + '</table>' + snipeHtml;
   ['rb', 'dalgi', 'sangdal', 'bunno', 'cookie'].forEach(k => { const v = S.bf[S.job][k]; $('g-' + k).value = v === 0 ? '' : v; $('g-' + k).placeholder = '0'; });
-  { const nm = { rb: '렌보', dalgi: '딸기우유', sangdal: '상딸', bunno: j.bunnoName || '분노', cookie: '쿠키' }; ['rb', 'dalgi', 'sangdal', 'bunno', 'cookie'].forEach(k => { const v = S.bf[S.job][k]; $('lbl-' + k).textContent = v ? `${nm[k]} (${atkName(S.job)} +${v})` : nm[k]; }); }
+  { const nm = { rb: '렌보', dalgi: '딸기우유', sangdal: '상딸', bunno: j.bunnoName || '분노', cookie: '쿠키' }; ['rb', 'dalgi', 'sangdal', 'bunno', 'cookie'].forEach(k => { const v = S.bf[S.job][k]; $('lbl-' + k).textContent = v ? `${nm[k]} (${atkName(S.job)} +${v})` : nm[k]; });
+    $('lbl-rb').innerHTML = $('lbl-rb').textContent + '<small class="l2">크확 10% + 크뎀 10%</small>'; }
   $('lbl-atk').textContent = atkName(S.job); $('lbl-ym').textContent = atkName(S.job); { const ev = JOBS[S.job].evan; $('lbl-horn').textContent = `혼테일 버프 (${atkName(S.job)} +${ev ? 40 : 30})`; $('lbl-pink').textContent = `핑크빈 버프 (${atkName(S.job)} +${ev ? 45 : 35})`; }
   // skill selector for comparison
   $('cmp-skill').innerHTML = sks.map((s, i) => `<option value="${i}">${s.n}</option>`).join('');
