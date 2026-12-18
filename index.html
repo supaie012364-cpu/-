@@ -208,7 +208,7 @@ aside .f select{width:100%;text-align:left}
 <main>
 <header>
   <div><h1>로나월드 스공 · DPS 계산기</h1>
-  <p class="upd">최종 수정: 2026-12-18 16:34</p>
+  <p class="upd">최종 수정: 2026-12-18 16:35</p>
   <p class="mut">직업을 고르고 스탯창 수치를 입력하면 스공과 스킬별 DPS가 나옵니다. 입력칸의 숫자는 예시값입니다.</p>
   <p class="mut">입력한 값은 이 브라우저에 자동으로 저장됩니다. 브라우저 캐시·사이트 데이터를 지우거나 다른 기기, 다른 브라우저에서 열면 기본값으로 돌아갑니다. 기본값으로 초기화 버튼을 누르면 모든 값이 처음 기본값으로 돌아갑니다.</p></div>
   <div class="right">
@@ -400,7 +400,7 @@ function skillRow(job, p, o, B, sk, cond, d) {
   const one = cond === 'nocrit' ? nc : cv * cr + nc * (1 - cr);
   if (sk.snipe) {
     const tot = one * p.snipeN + p.snipeDmg;
-    return { cr, cd, max: S.max * wf * m * k * h, min: S.min * wf * m * k * hm, one: tot, dps: tot / p.cycle, rate: 1 / p.cycle };
+    return { cr, cd, max: S.max * wf * m * k * h, min: S.min * wf * m * k * hm, one, total: tot, dps: tot / p.cycle, rate: 1 / p.cycle };
   }
   return { cr, cd, max: S.max * wf * m * k * h, min: S.min * wf * m * k * hm, one, dps: one * rate, rate };
 }
