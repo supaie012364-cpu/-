@@ -176,6 +176,9 @@ aside .f select{width:100%;text-align:left}
 .buf input[type=number]{width:60px;height:34px;text-align:right;opacity:.75;cursor:not-allowed}
 
 .buf1{margin-top:10px;max-width:330px}
+
+.bnote{margin-left:4px;font-size:12.5px;color:var(--mut);font-weight:500}
+.chk input:disabled{cursor:not-allowed}
 </style></head><body>
 <main>
 <header>
@@ -215,7 +218,7 @@ aside .f select{width:100%;text-align:left}
     <label class="f"><span>메용</span><select id="meyong"><option value="5">메용10 (5%)</option><option value="10">메용20 (10%)</option><option value="15">메용30 (15%)</option></select></label>
     <div class="buf"><label class="chk"><input id="on-rb" type="checkbox" checked> 렌보 (딸기우유 대신)</label><input id="g-rb" type="number" readonly tabindex="-1"></div>
     <div class="buf"><label class="chk"><input id="on-sangdal" type="checkbox" checked> 상딸</label><input id="g-sangdal" type="number" readonly tabindex="-1"></div>
-    <div class="buf"><label class="chk"><input id="on-bunno" type="checkbox" checked> <span id="lbl-bunno">분노</span></label><input id="g-bunno" type="number" readonly tabindex="-1"></div>
+    <div class="buf"><label class="chk"><input id="on-bunno" type="checkbox" checked> <span id="lbl-bunno">분노</span><small id="bunno-note" class="bnote"></small></label><input id="g-bunno" type="number" readonly tabindex="-1"></div>
     <div class="buf"><label class="chk"><input id="on-cookie" type="checkbox" checked> 쿠키</label><input id="g-cookie" type="number" readonly tabindex="-1"></div>
   </div>
   <label class="chk"><input id="yeongme" type="checkbox" checked> 영메 (<span id="lbl-ym">공격력</span> ×1.04)</label>
@@ -300,7 +303,7 @@ const JOBS = {
     skills: [
       { n: '스트레이프 + 스나이핑', m: 130, hits: 4, snipe: true, rate: p => p.wb ? 100 / 60 : 90 / 60 },
       { n: '스트레이프 (4발) · 스트만 사용', m: 130, hits: 4, rate: p => p.wb ? 100 / 60 : 90 / 60 } ] },
-  dk: { name: '다크나이트', etcItems: [{ n: '비홀더', v: 15 }, { n: '드래곤블러드', v: 12 }], kind: 'cap', incName: '버서크 (데미지 증가, %)', incMode: 'mult', incHint: '240 입력 = 데미지 ×2.4', wbText: '버스터 초당 69/60, 미사용 61/60', buff: { bunno: 0 }, main: 'STR', sub: 'DEX', base: 18, wc: 5,
+  dk: { name: '다크나이트', etcItems: [{ n: '비홀더', v: 15 }, { n: '드래곤블러드', v: 12 }], kind: 'cap', bunnoOff: '드래곤블러드와 중복 불가', incName: '버서크 (데미지 증가, %)', incMode: 'mult', incHint: '240 입력 = 데미지 ×2.4', wbText: '버스터 초당 69/60, 미사용 61/60', buff: { bunno: 0 }, main: 'STR', sub: 'DEX', base: 18, wc: 5,
     def: { mainExtra: 338, subA: 196, atk: 317, mastery: 80, boss: 24, inc: 240, selfCr: 0, selfCd: 0, etc: 27, cubeCr: 8, cubeCd: 20, wb: 1 },
     skills: [
       { n: '버스터 단일타겟 (3타, +8%)', m: 170, hits: 3, rate: p => p.wb ? 69 / 60 : 61 / 60, bonus: 8 },
@@ -414,7 +417,7 @@ function buffs() {
   const g = S.g;
   const b = S.bf[S.job];
   const ev = JOBS[S.job].evan, food = g.horn || g.pink;
-  return { horn: g.horn ? (ev ? 40 : 30) : 0, pink: g.pink ? (ev ? 45 : 35) : 0, noRb: !!food, meyong: 1 + g.meyong / 100, yeongme: g.yeongme ? 1.04 : 1, rb: +b.rb, dalgi: food || !g.on_dalgi ? 0 : +b.dalgi, sangdal: g.on_sangdal ? +b.sangdal : 0, bunno: g.on_bunno ? +b.bunno : 0, cookie: g.on_cookie ? +b.cookie : 0 };
+  return { horn: g.horn ? (ev ? 40 : 30) : 0, pink: g.pink ? (ev ? 45 : 35) : 0, noRb: !!food, meyong: 1 + g.meyong / 100, yeongme: g.yeongme ? 1.04 : 1, rb: +b.rb, dalgi: food || !g.on_dalgi ? 0 : +b.dalgi, sangdal: g.on_sangdal ? +b.sangdal : 0, bunno: g.on_bunno && !JOBS[S.job].bunnoOff ? +b.bunno : 0, cookie: g.on_cookie ? +b.cookie : 0 };
 }
 function skillsOf(j) {
   const ov = S.sk[j] || {};
@@ -454,6 +457,7 @@ function buildForm() {
   } else a += field('f-etc', '기타 버프 ' + atkName(S.job), p.etc, 1);
   $('adv').innerHTML = a;
   $('spec-form').innerHTML = field('f-boss', '보스 공격력 (%)', p.boss, 0.1) + field('f-cubeCr', '큐브 크확 합 (%)', p.cubeCr, 1) + field('f-cubeCd', '큐브 크뎀 합 (%)', p.cubeCd, 1);
+  { const off = j.bunnoOff, cb = $('on-bunno'); cb.disabled = !!off; cb.checked = off ? false : S.g.on_bunno !== false; $('bunno-note').textContent = off ? ' (' + off + ')' : ''; $('g-bunno').style.visibility = off ? 'hidden' : ''; }
   // skills table
   const sks = skillsOf(S.job);
   let t = '<table class="tbl"><tr><th>스킬</th><th>배율 (%)</th><th>타수</th><th>초당 횟수</th><th>추가 (%)</th></tr>';
@@ -488,7 +492,7 @@ function readForm() {
   if (j.etcItems) { p.etcParts = j.etcItems.map((x, i) => $('f-etc' + i) ? num($('f-etc' + i).value) : x.v); p.etc = p.etcParts.reduce((s, v) => s + v, 0); }
   if ($('wb')) p.wb = $('wb').checked ? 1 : 0;
   const g = S.g;
-  g.ovr = true; g.ovCr = num($('ovCr').value); g.ovCd = num($('ovCd').value); g.halo = $('halo').checked; g.yeongme = $('yeongme').checked; g.horn = $('horn').checked; g.pink = $('pink').checked; ['rb', 'dalgi', 'sangdal', 'bunno', 'cookie'].forEach(k => g['on_' + k] = $('on-' + k).checked);
+  g.ovr = true; g.ovCr = num($('ovCr').value); g.ovCd = num($('ovCd').value); g.halo = $('halo').checked; g.yeongme = $('yeongme').checked; g.horn = $('horn').checked; g.pink = $('pink').checked; ['rb', 'dalgi', 'sangdal', 'bunno', 'cookie'].forEach(k => { if (!(k === 'bunno' && JOBS[S.job].bunnoOff)) g['on_' + k] = $('on-' + k).checked; });
   g.meyong = num($('meyong').value); g.letterOn = $('letterOn').checked; g.letter = num($('letter').value);
   ['rb', 'dalgi', 'sangdal', 'bunno', 'cookie'].forEach(k => S.bf[S.job][k] = num($('g-' + k).value));
   g.target = num($('target').value);
