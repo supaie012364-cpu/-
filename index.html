@@ -210,11 +210,12 @@ aside .f select{width:100%;text-align:left}
 .snl{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px;font-weight:600;color:var(--fg)}
 .snl input{width:130px;height:34px;text-align:right}
 .skn .l2{font-size:inherit;font-weight:inherit;color:inherit;margin-top:2px}
+.hbl{display:block;margin-top:2px;font-size:12px}
 </style></head><body>
 <main>
 <header>
   <div><h1>로나월드 스공 · DPS 계산기</h1>
-  <p class="upd">최종 수정: 2026-12-18 17:14</p>
+  <p class="upd">최종 수정: 2026-12-18 17:26</p>
   <p class="mut">직업을 고르고 스탯창 수치를 입력하면 스공과 스킬별 DPS가 나옵니다. 입력칸의 숫자는 예시값입니다.</p>
   <p class="mut">입력한 값은 이 브라우저에 자동으로 저장됩니다. 브라우저 캐시·사이트 데이터를 지우거나 다른 기기, 다른 브라우저에서 열면 기본값으로 돌아갑니다. 기본값으로 초기화 버튼을 누르면 모든 값이 처음 기본값으로 돌아갑니다.</p></div>
   <div class="right">
@@ -320,8 +321,8 @@ const JOBS = {
       { n: '데몰 (8타)', m: 900, hits: 8, rate: 26 / 60, xatk: 30 },
       { n: '피스트 총합 (1~6타)', m: 300, hits: 10, rate: 0.33, xatk: 20, rbMul: 1, cap: 599999, parts: [{ w: 4 }, { w: 2, cap: 1 }, { w: 4, cap: 1 }] },
       { n: '피스트 + 드스 1타겟', combo: [1, 3], rate: 0.33 },
-      { n: '드스 1타겟 (2배 적용)', n2: '2타겟 데미지 1타겟과 동일', m: 810, hits: 2, rate: 1.11, xatk: 20, rbMul: 1 },
-      { n: '드스', pn: '드스', pu: '타겟', pick: [3, 4, 5, 6], m: 810, hits: 3, rate: 1.11, xatk: 20, rbMul: 1 } ] },
+      { n: '드스 1타겟 (2배 적용)', n2: '2타겟 데미지 1타겟과 동일', g: '드스', hb: 1, hbl: '타겟당 타수', fh: 2, m: 810, hits: 2, rate: 1.11, xatk: 20, rbMul: 1 },
+      { n: '드스', pn: '드스', pu: '타겟', g: '드스', pick: [3, 4, 5, 6], m: 810, hits: 3, rate: 1.11, xatk: 20, rbMul: 1 } ] },
   nar: { name: '나이트로드', kind: 'rogue', main: 'LUK', sub: 'DEX+STR', base: -3, wc: 5,
     def: { mainExtra: 301, subA: 136, subB: 85, atk: 261, mastery: 60, boss: 24, inc: 0, selfCr: 50, selfCd: 100, etc: 0, cubeCr: 8, cubeCd: 20 },
     skills: [ { n: '트스 (6발)', m: 225, hits: 4.5, rate: 100 / 60 } ] },
@@ -329,22 +330,22 @@ const JOBS = {
     def: { mainExtra: 320, subA: 148, subB: 86, atk: 266, mastery: 60, boss: 24, inc: 0, selfCr: 0, selfCd: 0, etc: 0, cubeCr: 8, cubeCd: 0 },
     skills: [
       { n: '새비지 (7타)', m: 180, hits: 7, rate: 100 / 60 },
-      { n: '부스 1타', m: 500, hits: 1, rate: 90 / 60 },
-      { n: '부스', pn: '부스', pick: [2, 3, 4], m: 500, hits: 2, rate: 90 / 60 } ] },
+      { n: '부스 1타', g: '부스', hb: 1, hbl: '타겟당 타수', fh: 1, m: 500, hits: 1, rate: 90 / 60 },
+      { n: '부스', pn: '부스', g: '부스', pick: [2, 3, 4], m: 500, hits: 2, rate: 90 / 60 } ] },
   bow: { name: '보우마스터', etcItems: [{ n: '집중', v: 17.34, note: '1분 기준' }], kind: 'cap', buff: { bunno: 0 }, main: 'DEX', sub: 'STR', base: 18, wc: 5,
     def: { mainExtra: 368, subA: 155, atk: 306, mastery: 90, boss: 24, inc: 0, selfCr: 40, selfCd: 100, etc: 17.34, cubeCr: 8, cubeCd: 15 },
     skills: [ { n: '폭시', m: 100, hits: 1, rate: 500 / 60 } ] },
   sin: { name: '신궁', kind: 'cap', wbText: '스트레이프 초당 100/60, 미사용 90/60', main: 'DEX', sub: 'STR', base: 18, wc: 5,
     def: { mainExtra: 256, subA: 116, atk: 280, mastery: 90, boss: 24, inc: 0, selfCr: 40, selfCd: 100, etc: 0, cubeCr: 8, cubeCd: 0, wb: 1, snipeDmg: 599999, snipeN: 6, cycle: 4.35 },
     skills: [
-      { n: '스트레이프 + 스나이핑', m: 130, hits: 4, snipe: true, rate: p => p.wb ? 100 / 60 : 90 / 60 },
-      { n: '스트레이프 (4발) · 스트만 사용', m: 130, hits: 4, rate: p => p.wb ? 100 / 60 : 90 / 60 } ] },
+      { n: '스트레이프 + 스나이핑', g: '스트레이프', gshare: ['m', 'hb'], hb: 4, hbl: '발수', fh: 1, m: 130, hits: 4, snipe: true, rate: p => p.wb ? 100 / 60 : 90 / 60 },
+      { n: '스트레이프 (4발) · 스트만 사용', g: '스트레이프', hb: 4, fh: 1, m: 130, hits: 4, rate: p => p.wb ? 100 / 60 : 90 / 60 } ] },
   dk: { name: '다크나이트', etcItems: [{ n: '비홀더', v: 15 }, { n: '드래곤블러드', v: 12 }], kind: 'cap', bunnoOff: '드래곤블러드와 중복 불가', incName: '버서크 (데미지 증가, %)', incMode: 'mult', incHint: '240 입력 = 데미지 ×2.4', wbText: '버스터 초당 69/60, 미사용 61/60', buff: { bunno: 0 }, main: 'STR', sub: 'DEX', base: 18, wc: 5,
     def: { mainExtra: 338, subA: 196, atk: 317, mastery: 80, boss: 24, inc: 240, selfCr: 0, selfCd: 0, etc: 27, cubeCr: 8, cubeCd: 20, wb: 1 },
     skills: [
-      { n: '버스터 단일타겟 (3타, +8%)', m: 170, hits: 3, rate: p => p.wb ? 69 / 60 : 61 / 60, bonus: 8 },
-      { n: '버스터 2타겟 (3타×2)', m: 170, hits: 6, rate: p => p.wb ? 69 / 60 : 61 / 60 },
-      { n: '버스터 3타겟 (3타×3)', m: 170, hits: 9, rate: p => p.wb ? 69 / 60 : 61 / 60 } ] },
+      { n: '버스터 단일타겟 (3타, +8%)', g: '버스터', hb: 3, hbl: '타겟당 타수', fh: 1, m: 170, hits: 3, rate: p => p.wb ? 69 / 60 : 61 / 60, bonus: 8 },
+      { n: '버스터 2타겟 (3타×2)', g: '버스터', hb: 3, fh: 2, m: 170, hits: 6, rate: p => p.wb ? 69 / 60 : 61 / 60 },
+      { n: '버스터 3타겟 (3타×3)', g: '버스터', hb: 3, fh: 3, m: 170, hits: 9, rate: p => p.wb ? 69 / 60 : 61 / 60 } ] },
   eva: { name: '에반', dispMastery: 40, etcItems: [{ n: '오닉스', v: 15 }], kind: 'cap', critMode: 'mul', sharpCd: 0.4, evan: true, incName: '엠플 (데미지 증가, %)', atkName: '마력', buff: { rb: 30, dalgi: 30, sangdal: 30, bunno: 20, cookie: 12 }, bunnoName: '메디테이션', main: 'INT', sub: 'LUK', base: 18, wc: 4.6,
     def: { mainExtra: 367, subA: 168, atk: 464, mastery: 90, boss: 24, inc: 20, selfCr: 30, selfCd: 50, etc: 15, cubeCr: 8, cubeCd: 20, evDmg: 10 },
     skills: [ { n: '일루전 (4타)', m: 140, hits: 4, rate: 68 / 60 } ] }
@@ -352,10 +353,10 @@ const JOBS = {
     sharpCr: 0, sharpCd: 0, lockSelf: true, hideConds: ['sharp'], selfLabel: '쏜즈', condNames: { base: '쏜즈', rb: '쏜즈+렌보' },
     def: { mainExtra: 354, subA: 154, subB: 103, atk: 393, mastery: 60, dagger: 0.614, blade: 0.441, boss: 24, inc: 60, selfCr: 35, selfCd: 350, etc: 0, cubeCr: 8, cubeCd: 15 },
     skills: [
-      { n: '사슬 (1타)', m: 250, hits: 2, rate: 1 },
-      { n: '사슬 (15타, 미러이미징 포함)', m: 250, hits: 12.3, hitsMin: 4.5, rate: 1 },
-      { n: '팬텀블로우 (1타)', m: 115, hits: 2, rate: 1.67 },
-      { n: '팬텀블로우 (12타, 미러이미징 포함)', m: 115, hits: 7.8, rate: 1.67 } ] }
+      { n: '사슬 (1타)', g: '사슬', gshare: ['m', 'rate'], m: 250, hits: 2, rate: 1 },
+      { n: '사슬 (15타, 미러이미징 포함)', g: '사슬', m: 250, hits: 12.3, hitsMin: 4.5, rate: 1 },
+      { n: '팬텀블로우 (1타)', g: '팬텀블로우', gshare: ['m', 'rate'], m: 115, hits: 2, rate: 1.67 },
+      { n: '팬텀블로우 (12타, 미러이미징 포함)', g: '팬텀블로우', m: 115, hits: 7.8, rate: 1.67 } ] }
 };
 
 // 스탯 계산. buffed: 풀버프 여부 / extraMain, extraAtk: 비교용 증가분
@@ -469,11 +470,19 @@ function SR(sks, j, p, o, B, sk, c, dd) {
   return { cr: A.cr, cd: A.cd, one, dps: one * sk.rate, rate: sk.rate };
 }
 function skillsOf(j) {
-  const ov = S.sk[j] || {};
-  return JOBS[j].skills.map((s, i) => {
-    const o = Object.assign({}, s, ov[i] || {});
+  const ov = S.sk[j] || {}, list = JOBS[j].skills;
+  const lead = {}; list.forEach((s, i) => { if (s.g && lead[s.g] == null) lead[s.g] = i; });
+  return list.map((s, i) => {
+    let o;
+    if (s.g) {
+      const L = list[lead[s.g]], sh = L.gshare || ['m', 'rate', 'hb'], lo = ov[lead[s.g]] || {}, mo = ov[i] || {};
+      o = Object.assign({}, s);
+      ['m', 'rate', 'hits', 'hitsMin', 'bonus'].forEach(k => { if (mo[k] != null && !sh.includes(k)) o[k] = mo[k]; });
+      sh.forEach(k => { o[k] = lo[k] != null ? lo[k] : L[k]; });
+    } else o = Object.assign({}, s, ov[i] || {});
     if (s.snipe) { const pp = S.p[j]; o.n = `스트레이프 + 스나이핑 (스트 ${pp.snipeN}회 + 스나이핑 / 사이클 ${pp.cycle}초)`; }
     if (s.pick) { const sel = (S.pk[j] && S.pk[j][i]) || s.pick[0]; o.hits = sel; o.sel = sel; o.n = `${s.pn} ${sel}${s.pu || '타'}`; }
+    if (s.g && o.hb != null && (s.pick || o.fh != null)) o.hits = o.hb * (s.pick ? o.sel : o.fh);
     return o;
   });
 }
@@ -512,17 +521,27 @@ function buildForm() {
   // skills table
   const sks = skillsOf(S.job);
   let t = '<table class="tbl"><tr><th>스킬</th><th>배율 (%)</th><th>타수</th><th>초당 횟수</th><th>추가 (%)</th></tr>';
+  const raw = j.skills, lead = {}, cnt = {}; raw.forEach((s, i) => { if (s.g) { if (lead[s.g] == null) lead[s.g] = i; cnt[s.g] = (cnt[s.g] || 0) + 1; } });
   sks.forEach((s, i) => {
     const r = typeof s.rate === 'function' ? s.rate(p) : s.rate;
     if (s.combo) { t += `<tr><td>${s.n}</td><td colspan="4" class="mut">피스트 + 드스 1타겟(2배 적용) 합산 · 초당 ${r}회</td></tr>`; return; }
-    t += `<tr><td>${s.n}${s.n2 ? `<span class="l2">${s.n2}</span>` : ''}</td><td><input class="sk" data-i="${i}" data-k="m" type="number" step="1" value="${s.m}"></td>
-      <td>${s.pick ? `<span class="mut">${s.hits} (선택)</span>` : s.hitsMin != null ? `<input class="sk" data-i="${i}" data-k="hits" type="number" step="0.1" value="${s.hits}" title="최대 스공 기준 타수"><input class="sk" data-i="${i}" data-k="hitsMin" type="number" step="0.1" value="${s.hitsMin}" title="최소 스공 기준 타수" style="margin-top:6px">` : `<input class="sk" data-i="${i}" data-k="hits" type="number" step="${s.hits % 1 ? 0.1 : 1}" value="${s.hits}">`}</td>
-      <td>${s.snipe ? '<span class="mut">사이클</span>' : typeof s.rate === 'function' ? `<span class="mut">${r.toFixed(3)}</span>` : `<input class="sk" data-i="${i}" data-k="rate" data-def="${(+r).toFixed(5)}" type="number" step="0.01" value="${(+r).toFixed(5)}">`}</td>
-      <td><input class="sk" data-i="${i}" data-k="bonus" type="number" step="1" value="${s.bonus || ''}" placeholder="0"></td></tr>`;
+    const L = s.g ? raw[lead[s.g]] : null, sh = L ? (L.gshare || ['m', 'rate', 'hb']) : [], first = s.g && lead[s.g] === i, n = s.g ? cnt[s.g] : 1;
+    const cell = (k, html) => { const shared = s.g && sh.includes(k) && !(k === 'hb' && L.hb == null); if (!shared) return `<td>${html}</td>`; return first ? `<td rowspan="${n}">${html}</td>` : ''; };
+    const hbShared = s.g && sh.includes('hb') && L.hb != null;
+    const hHtml = hbShared ? `<input class="sk" data-i="${i}" data-k="hb" type="number" step="1" value="${s.hb}"><small class="mut hbl">${s.hbl || '타수'}</small>`
+      : s.hitsMin != null ? `<input class="sk" data-i="${i}" data-k="hits" type="number" step="0.1" value="${s.hits}" title="최대 스공 기준 타수"><input class="sk" data-i="${i}" data-k="hitsMin" type="number" step="0.1" value="${s.hitsMin}" title="최소 스공 기준 타수" style="margin-top:6px">`
+      : `<input class="sk" data-i="${i}" data-k="hits" type="number" step="${s.hits % 1 ? 0.1 : 1}" value="${s.hits}">`;
+    const rHtml = s.snipe ? '<span class="mut">사이클</span>' : typeof s.rate === 'function' ? `<span class="mut">${r.toFixed(3)}</span>` : `<input class="sk" data-i="${i}" data-k="rate" data-def="${(+r).toFixed(5)}" type="number" step="0.01" value="${(+r).toFixed(5)}">`;
+    t += `<tr class="${s.g && !first ? 'grp2' : ''}"><td>${s.n}${s.n2 ? `<span class="l2">${s.n2}</span>` : ''}</td>` +
+      cell('m', `<input class="sk" data-i="${i}" data-k="m" type="number" step="1" value="${s.m}">`) +
+      cell('hb', hHtml) + cell('rate', rHtml) +
+      `<td><input class="sk" data-i="${i}" data-k="bonus" type="number" step="1" value="${s.bonus || ''}" placeholder="0"></td></tr>`;
   });
+  t += '</table><p class="mut">같은 스킬은 배율·타수·초당 횟수를 한 번만 수정하면 묶인 줄에 모두 적용됩니다.</p>';
+  t = t.replace('</table><p class="mut">같은 스킬', '</table><p class="mut">같은 스킬');
   let snipeHtml = '';
   if (j.skills.some(s => s.snipe)) snipeHtml = '<h3>스나이핑 추가 데미지</h3><div class="grid">' + field('f-snipeN', '사이클 내 스트레이프 횟수', p.snipeN, 1) + field('f-cycle', '딜 사이클 (초)', p.cycle, 0.01) + '</div><p class="mut">스나이핑 포함 DPS = (스트레이프 1회 평균 × 횟수 + 스나이핑 데미지) ÷ 사이클 초. 스나이핑 데미지는 스킬별 DPS 위쪽 칸에 직접 입력합니다.</p>';
-  $('skills-edit').innerHTML = t + '</table>' + snipeHtml;
+  $('skills-edit').innerHTML = t + snipeHtml;
   ['rb', 'dalgi', 'sangdal', 'bunno', 'cookie'].forEach(k => { const v = S.bf[S.job][k]; $('g-' + k).value = v === 0 ? '' : v; $('g-' + k).placeholder = '0'; });
   { const nm = { rb: '렌보', dalgi: '딸기우유', sangdal: '상딸', bunno: j.bunnoName || '분노', cookie: '쿠키' }; ['rb', 'dalgi', 'sangdal', 'bunno', 'cookie'].forEach(k => { const v = S.bf[S.job][k]; $('lbl-' + k).textContent = v ? `${nm[k]} (${atkName(S.job)} +${v})` : nm[k]; });
     $('lbl-rb').innerHTML = $('lbl-rb').textContent + '<small class="l2">크확 10% + 크뎀 10%</small>'; }
