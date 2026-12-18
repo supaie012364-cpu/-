@@ -87,10 +87,10 @@ input,select,button{font-weight:600}
 <header>
   <div><h1>로나월드 스공 · DPS 계산기</h1>
   <p class="mut">직업을 고르고 스탯창 수치를 입력하면 스공과 스킬별 DPS가 나옵니다. 입력칸의 숫자는 예시값입니다.</p>
-  <p class="mut">입력한 값은 이 브라우저에 자동으로 저장됩니다. 브라우저 캐시·사이트 데이터를 지우거나 다른 기기, 다른 브라우저에서 열면 기본값으로 돌아갑니다. 초기화 버튼을 누르면 모든 값이 처음 기본값으로 돌아갑니다.</p></div>
+  <p class="mut">입력한 값은 이 브라우저에 자동으로 저장됩니다. 브라우저 캐시·사이트 데이터를 지우거나 다른 기기, 다른 브라우저에서 열면 기본값으로 돌아갑니다. 기본값으로 초기화 버튼을 누르면 모든 값이 처음 기본값으로 돌아갑니다.</p></div>
   <div class="right">
     <div class="themes"><span>테마</span><button data-t="blue" title="블루" style="background:#1f6feb"></button><button data-t="mint" title="민트" style="background:#0e9f6e"></button><button data-t="pink" title="핑크" style="background:#d6336c"></button><button data-t="night" title="나이트" style="background:#18213a"></button></div>
-  <div class="tools"><button id="btn-reset" type="button">초기화</button></div>
+  <div class="tools"><button id="btn-reset" type="button">기본값으로 초기화</button></div>
   <div id="tool-msg" class="mut" role="status"></div>
   </div>
 </header>
@@ -475,9 +475,9 @@ document.addEventListener('change', e => { if (e.target.id === 'cmp-skill' || e.
   const btn = $('btn-reset'); let t = 0;
   const msg = s => { const el = $('tool-msg'); el.textContent = s; clearTimeout(msg.t); msg.t = setTimeout(() => { el.textContent = ''; }, 3500); };
   btn.addEventListener('click', () => {
-    if (t) { clearTimeout(t); t = 0; btn.textContent = '초기화'; S = freshS(); load(null); fill(); msg('처음 기본값으로 돌아갔습니다.'); return; }
-    btn.textContent = '한 번 더 누르면 초기화';
-    t = setTimeout(() => { t = 0; btn.textContent = '초기화'; }, 3000);
+    if (t) { clearTimeout(t); t = 0; btn.textContent = '기본값으로 초기화'; S = freshS(); load(null); fill(); msg('처음 기본값으로 돌아갔습니다.'); return; }
+    btn.textContent = '한 번 더 누르면 기본값으로 초기화';
+    t = setTimeout(() => { t = 0; btn.textContent = '기본값으로 초기화'; }, 3000);
   });
 })();
 
