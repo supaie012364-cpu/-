@@ -197,10 +197,10 @@ aside section,aside details{margin:0 0 12px}
   </div>
   <div id="cmp" class="scroll"></div>
   <div class="grid add">
-    <label class="f"><span>추가 크확 (%)</span><input id="add-cr" type="number" value="0"></label>
-    <label class="f"><span>추가 크뎀 (%)</span><input id="add-cd" type="number" value="0"></label>
-    <label class="f"><span>추가 주스탯</span><input id="add-main" type="number" value="0"></label>
-    <label class="f"><span>추가 <b id="lbl-atk">공격력</b></span><input id="add-atk" type="number" value="0"></label>
+    <label class="f"><span>추가 크확 (%)</span><input id="add-cr" type="number" value="" placeholder="0"></label>
+    <label class="f"><span>추가 크뎀 (%)</span><input id="add-cd" type="number" value="" placeholder="0"></label>
+    <label class="f"><span>추가 주스탯</span><input id="add-main" type="number" value="" placeholder="0"></label>
+    <label class="f"><span>추가 <b id="lbl-atk">공격력</b></span><input id="add-atk" type="number" value="" placeholder="0"></label>
   </div>
   <p class="mut">추가할 옵션 수치를 직접 입력하면 DPS가 몇 % 오르는지 계산합니다. 큐브, 장비 교체 비교에 씁니다.</p>
 </section>
@@ -377,7 +377,7 @@ function skillsOf(j) {
 const num = v => { const x = parseFloat(v); return isNaN(x) ? 0 : x; };
 
 function field(id, label, val, step, hint) {
-  return `<label class="f"><span>${label}</span><input id="${id}" type="number" inputmode="decimal" step="${step || 1}" value="${val}">${hint ? `<small>${hint}</small>` : ''}</label>`;
+  return `<label class="f"><span>${label}</span><input id="${id}" type="number" inputmode="decimal" step="${step || 1}" value="${val === 0 ? '' : val}" placeholder="0">${hint ? `<small>${hint}</small>` : ''}</label>`;
 }
 function buildForm() {
   const j = JOBS[S.job], p = S.p[S.job];
@@ -413,12 +413,12 @@ function buildForm() {
     t += `<tr><td>${s.n}</td><td><input class="sk" data-i="${i}" data-k="m" type="number" step="1" value="${s.m}"></td>
       <td>${s.pick ? `<span class="mut">${s.hits} (선택)</span>` : s.hitsMin != null ? `<input class="sk" data-i="${i}" data-k="hits" type="number" step="0.1" value="${s.hits}" title="최대 스공 기준 타수"><input class="sk" data-i="${i}" data-k="hitsMin" type="number" step="0.1" value="${s.hitsMin}" title="최소 스공 기준 타수" style="margin-top:6px">` : `<input class="sk" data-i="${i}" data-k="hits" type="number" step="${s.hits % 1 ? 0.1 : 1}" value="${s.hits}">`}</td>
       <td>${s.snipe ? '<span class="mut">사이클</span>' : typeof s.rate === 'function' ? `<span class="mut">${r.toFixed(3)}</span>` : `<input class="sk" data-i="${i}" data-k="rate" data-def="${(+r).toFixed(5)}" type="number" step="0.01" value="${(+r).toFixed(5)}">`}</td>
-      <td><input class="sk" data-i="${i}" data-k="bonus" type="number" step="1" value="${s.bonus || 0}"></td></tr>`;
+      <td><input class="sk" data-i="${i}" data-k="bonus" type="number" step="1" value="${s.bonus || ''}" placeholder="0"></td></tr>`;
   });
   let snipeHtml = '';
   if (j.skills.some(s => s.snipe)) snipeHtml = '<h3>스나이핑 추가 데미지</h3><div class="grid">' + field('f-snipeDmg', '스나이핑 데미지 (1회)', p.snipeDmg, 1000) + field('f-snipeN', '사이클 내 스트레이프 횟수', p.snipeN, 1) + field('f-cycle', '딜 사이클 (초)', p.cycle, 0.01) + '</div><p class="mut">스나이핑 포함 DPS = (스트레이프 1회 평균 × 횟수 + 스나이핑 데미지) ÷ 사이클 초. 스나이핑 데미지는 직접 입력합니다.</p>';
   $('skills-edit').innerHTML = t + '</table>' + snipeHtml;
-  ['rb', 'dalgi', 'sangdal', 'bunno', 'cookie'].forEach(k => $('g-' + k).value = S.bf[S.job][k]);
+  ['rb', 'dalgi', 'sangdal', 'bunno', 'cookie'].forEach(k => { const v = S.bf[S.job][k]; $('g-' + k).value = v === 0 ? '' : v; $('g-' + k).placeholder = '0'; });
   $('lbl-bunno').textContent = j.bunnoName || '분노';
   $('lbl-atk').textContent = atkName(S.job); $('lbl-ym').textContent = atkName(S.job); { const ev = JOBS[S.job].evan; $('lbl-horn').textContent = `혼테일 버프 (${atkName(S.job)} +${ev ? 40 : 30})`; $('lbl-pink').textContent = `핑크빈 버프 (${atkName(S.job)} +${ev ? 45 : 35})`; }
   // skill selector for comparison
