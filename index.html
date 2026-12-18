@@ -215,7 +215,7 @@ aside .f select{width:100%;text-align:left}
 <main>
 <header>
   <div><h1>로나월드 스공 · DPS 계산기</h1>
-  <p class="upd">최종 수정: 2026-12-18 17:26</p>
+  <p class="upd">최종 수정: 2026-12-18 17:27</p>
   <p class="mut">직업을 고르고 스탯창 수치를 입력하면 스공과 스킬별 DPS가 나옵니다. 입력칸의 숫자는 예시값입니다.</p>
   <p class="mut">입력한 값은 이 브라우저에 자동으로 저장됩니다. 브라우저 캐시·사이트 데이터를 지우거나 다른 기기, 다른 브라우저에서 열면 기본값으로 돌아갑니다. 기본값으로 초기화 버튼을 누르면 모든 값이 처음 기본값으로 돌아갑니다.</p></div>
   <div class="right">
@@ -353,10 +353,10 @@ const JOBS = {
     sharpCr: 0, sharpCd: 0, lockSelf: true, hideConds: ['sharp'], selfLabel: '쏜즈', condNames: { base: '쏜즈', rb: '쏜즈+렌보' },
     def: { mainExtra: 354, subA: 154, subB: 103, atk: 393, mastery: 60, dagger: 0.614, blade: 0.441, boss: 24, inc: 60, selfCr: 35, selfCd: 350, etc: 0, cubeCr: 8, cubeCd: 15 },
     skills: [
-      { n: '사슬 (1타)', g: '사슬', gshare: ['m', 'rate'], m: 250, hits: 2, rate: 1 },
-      { n: '사슬 (15타, 미러이미징 포함)', g: '사슬', m: 250, hits: 12.3, hitsMin: 4.5, rate: 1 },
+      { n: '사슬지옥 (1타)', g: '사슬지옥', gshare: ['m', 'rate'], m: 250, hits: 2, rate: 1 },
+      { n: '사슬지옥 (12타 + 미러이미징 3타)', g: '사슬지옥', m: 250, hits: 12.3, hitsMin: 4.5, rate: 1 },
       { n: '팬텀블로우 (1타)', g: '팬텀블로우', gshare: ['m', 'rate'], m: 115, hits: 2, rate: 1.67 },
-      { n: '팬텀블로우 (12타, 미러이미징 포함)', g: '팬텀블로우', m: 115, hits: 7.8, rate: 1.67 } ] }
+      { n: '팬텀블로우 (6타 + 미러이미징 6타)', g: '팬텀블로우', m: 115, hits: 7.8, rate: 1.67 } ] }
 };
 
 // 스탯 계산. buffed: 풀버프 여부 / extraMain, extraAtk: 비교용 증가분
