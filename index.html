@@ -191,6 +191,10 @@ aside .f select{width:100%;text-align:left}
 .buf input[readonly]{width:auto!important;min-width:0;max-width:60px;field-sizing:content}
 .chkrow .inl input[readonly]{border:0!important;background:transparent!important;box-shadow:none!important;outline:none!important;pointer-events:none;padding:0 2px!important;width:44px;height:auto!important;font-weight:700;text-align:left}
 .buf input[readonly]{width:48px!important;text-align:left!important;max-width:none}
+
+.f.lock{display:block!important}.f.lock>span{display:block!important;min-height:0!important}.f.lock b{margin-left:4px;font-weight:700;color:var(--fg)}
+
+.f.lock small{display:block}
 </style></head><body>
 <main>
 <header>
@@ -228,14 +232,14 @@ aside .f select{width:100%;text-align:left}
   <h3>공통 버프</h3>
   <div class="grid">
     <label class="f"><span>메용</span><select id="meyong"><option value="5">메용10 (5%)</option><option value="10">메용20 (10%)</option><option value="15">메용30 (15%)</option></select></label>
-    <div class="buf"><label class="chk"><input id="on-rb" type="checkbox" checked> 렌보 (딸기우유 대신)</label><input id="g-rb" type="number" readonly tabindex="-1"></div>
-    <div class="buf"><label class="chk"><input id="on-sangdal" type="checkbox" checked> 상딸</label><input id="g-sangdal" type="number" readonly tabindex="-1"></div>
-    <div class="buf"><label class="chk"><input id="on-bunno" type="checkbox" checked> <span id="lbl-bunno">분노</span></label><input id="g-bunno" type="number" readonly tabindex="-1"></div>
-    <div class="buf"><label class="chk"><input id="on-cookie" type="checkbox" checked> 쿠키</label><input id="g-cookie" type="number" readonly tabindex="-1"></div>
+    <div class="buf"><label class="chk"><input id="on-rb" type="checkbox" checked> <span id="lbl-rb">렌보 (딸기우유 대신)</span></label><input id="g-rb" type="hidden"></div>
+    <div class="buf"><label class="chk"><input id="on-sangdal" type="checkbox" checked> <span id="lbl-sangdal">상딸</span></label><input id="g-sangdal" type="hidden"></div>
+    <div class="buf"><label class="chk"><input id="on-bunno" type="checkbox" checked> <span id="lbl-bunno">분노</span></label><input id="g-bunno" type="hidden"></div>
+    <div class="buf"><label class="chk"><input id="on-cookie" type="checkbox" checked> <span id="lbl-cookie">쿠키</span></label><input id="g-cookie" type="hidden"></div>
   </div>
   <label class="chk"><input id="yeongme" type="checkbox" checked> 영메 (<span id="lbl-ym">공격력</span> ×1.04)</label>
-  <div class="chkrow"><label class="chk"><input id="letterOn" type="checkbox"> 레터링 적용</label><label class="inl"><span>데미지 (%)</span><input id="letter" type="number" value="5" readonly tabindex="-1"></label></div>
-  <div class="buf buf1"><label class="chk"><input id="on-dalgi" type="checkbox" checked> 딸기우유</label><input id="g-dalgi" type="number" readonly tabindex="-1"></div>
+  <div class="chkrow"><label class="chk"><input id="letterOn" type="checkbox"> 레터링 적용 (데미지 +5%)</label><input id="letter" type="hidden" value="5"></div>
+  <div class="buf buf1"><label class="chk"><input id="on-dalgi" type="checkbox" checked> <span id="lbl-dalgi">딸기우유</span></label><input id="g-dalgi" type="hidden"></div>
   <label class="chk"><input id="horn" type="checkbox"> <span id="lbl-horn">혼테일 버프</span></label>
   <label class="chk"><input id="pink" type="checkbox"> <span id="lbl-pink">핑크빈 버프</span></label>
   <p class="mut">딸기우유, 혼테일 버프, 핑크빈 버프는 하나만 선택할 수 있습니다. 혼테일·핑크빈을 켜면 렌보의 공격력 상승도 적용되지 않습니다. 렌보 크확·크뎀은 그대로입니다.</p>
@@ -442,8 +446,9 @@ function skillsOf(j) {
 }
 const num = v => { const x = parseFloat(v); return isNaN(x) ? 0 : x; };
 
-function field(id, label, val, step, hint, locked) {
-  return `<label class="f${locked ? ' lock' : ''}"><span>${label}</span><input id="${id}"${locked ? ' readonly tabindex="-1"' : ''} type="number" inputmode="decimal" step="${step || 1}" value="${val === 0 && !locked ? '' : val}" placeholder="0">${hint ? `<small>${hint}</small>` : ''}</label>`;
+function field(id, label, val, step, hint, locked, txt) {
+  if (locked) return `<div class="f lock"><span>${label} <b>${txt != null ? txt : val}</b></span><input id="${id}" type="hidden" value="${val}">${hint ? `<small>${hint}</small>` : ''}</div>`;
+  return `<label class="f"><span>${label}</span><input id="${id}" type="number" inputmode="decimal" step="${step || 1}" value="${val === 0 ? '' : val}" placeholder="0">${hint ? `<small>${hint}</small>` : ''}</label>`;
 }
 function buildForm() {
   const j = JOBS[S.job], p = S.p[S.job];
@@ -458,15 +463,15 @@ function buildForm() {
   $('form').innerHTML = h;
   // advanced
   let a = '';
-  a += field('f-mastery', '숙련도 (%)', j.def.mastery, 1, undefined, true);
-  a += field('f-selfCr', (j.selfLabel || '자체') + ' 크확 (%)', j.def.selfCr, 1, undefined, true);
-  a += field('f-selfCd', (j.selfLabel || '자체') + ' 크뎀 (%)', j.def.selfCd, 1, undefined, true);
-  a += field('f-inc', j.incName || '데미지 증가 (%)', j.def.inc, 1, j.incHint, true);
-  if (j.evan) a += field('f-evDmg', '드래곤 퓨리 (데미지 증가, %)', j.def.evDmg, 1, undefined, true);
+  a += field('f-mastery', '숙련도', j.def.mastery, 1, undefined, true, j.def.mastery + '%');
+  a += field('f-selfCr', (j.selfLabel || '자체') + ' 크확', j.def.selfCr, 1, undefined, true, j.def.selfCr + '%');
+  a += field('f-selfCd', (j.selfLabel || '자체') + ' 크뎀', j.def.selfCd, 1, undefined, true, j.def.selfCd + '%');
+  a += !j.def.inc ? `<input id="f-inc" type="hidden" value="0">` : field('f-inc', (j.incName || '데미지 증가 (%)').replace(/, %\)/, ')').replace(/ \(%\)/, ''), j.def.inc, 1, j.incHint, true, j.def.inc + '%');
+  if (j.evan) a += field('f-evDmg', '드래곤 퓨리 (데미지 증가)', j.def.evDmg, 1, undefined, true, j.def.evDmg + '%');
   if (j.etcItems) {
     const parts = (p.etcParts && p.etcParts.length === j.etcItems.length) ? p.etcParts : j.etcItems.map(x => x.v);
-    j.etcItems.forEach((x, i) => { a += field('f-etc' + i, `${x.n} (${atkName(S.job)})`, x.v, 1, undefined, true); });
-  } else a += field('f-etc', '기타 버프 ' + atkName(S.job), j.def.etc, 1, undefined, true);
+    j.etcItems.forEach((x, i) => { a += field('f-etc' + i, x.n, x.v, 1, undefined, true, `(${atkName(S.job)} +${x.v})`); });
+  } else a += !j.def.etc ? `<input id="f-etc" type="hidden" value="0">` : field('f-etc', '기타 버프', j.def.etc, 1, undefined, true, `(${atkName(S.job)} +${j.def.etc})`);
   $('adv').innerHTML = a;
   $('spec-form').innerHTML = field('f-boss', '보스 공격력 (%)', p.boss, 0.1) + field('f-cubeCr', '큐브 크확 합 (%)', p.cubeCr, 1) + field('f-cubeCd', '큐브 크뎀 합 (%)', p.cubeCd, 1);
   { const off = j.bunnoOff, cb = $('on-bunno'); cb.disabled = !!off; cb.checked = off ? false : S.g.on_bunno !== false; $('g-bunno').style.visibility = off ? 'hidden' : ''; }
@@ -484,7 +489,7 @@ function buildForm() {
   if (j.skills.some(s => s.snipe)) snipeHtml = '<h3>스나이핑 추가 데미지</h3><div class="grid">' + field('f-snipeDmg', '스나이핑 데미지 (1회)', p.snipeDmg, 1000) + field('f-snipeN', '사이클 내 스트레이프 횟수', p.snipeN, 1) + field('f-cycle', '딜 사이클 (초)', p.cycle, 0.01) + '</div><p class="mut">스나이핑 포함 DPS = (스트레이프 1회 평균 × 횟수 + 스나이핑 데미지) ÷ 사이클 초. 스나이핑 데미지는 직접 입력합니다.</p>';
   $('skills-edit').innerHTML = t + '</table>' + snipeHtml;
   ['rb', 'dalgi', 'sangdal', 'bunno', 'cookie'].forEach(k => { const v = S.bf[S.job][k]; $('g-' + k).value = v === 0 ? '' : v; $('g-' + k).placeholder = '0'; });
-  $('lbl-bunno').textContent = j.bunnoName || '분노';
+  { const nm = { rb: '렌보', dalgi: '딸기우유', sangdal: '상딸', bunno: j.bunnoName || '분노', cookie: '쿠키' }; ['rb', 'dalgi', 'sangdal', 'bunno', 'cookie'].forEach(k => { const v = S.bf[S.job][k]; $('lbl-' + k).textContent = v ? `${nm[k]} (${atkName(S.job)} +${v})` : nm[k]; }); }
   $('lbl-atk').textContent = atkName(S.job); $('lbl-ym').textContent = atkName(S.job); { const ev = JOBS[S.job].evan; $('lbl-horn').textContent = `혼테일 버프 (${atkName(S.job)} +${ev ? 40 : 30})`; $('lbl-pink').textContent = `핑크빈 버프 (${atkName(S.job)} +${ev ? 45 : 35})`; }
   // skill selector for comparison
   $('cmp-skill').innerHTML = sks.map((s, i) => `<option value="${i}">${s.n}</option>`).join('');
