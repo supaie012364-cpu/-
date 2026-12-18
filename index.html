@@ -193,8 +193,8 @@ const JOBS = {
   sin: { name: '신궁', kind: 'cap', wbText: '스트레이프 초당 100/60, 미사용 90/60', main: 'DEX', sub: 'STR', base: 18, wc: 5,
     def: { mainExtra: 256, subA: 116, atk: 280, mastery: 90, boss: 24, inc: 0, selfCr: 40, selfCd: 100, etc: 0, cubeCr: 8, cubeCd: 0, wb: 1, snipeDmg: 599999, snipeN: 6, cycle: 4.35 },
     skills: [
-      { n: '스트레이프 (4발) · 스트만 사용', m: 130, hits: 4, rate: p => p.wb ? 100 / 60 : 90 / 60 },
-      { n: '스트레이프 + 스나이핑', m: 130, hits: 4, snipe: true, rate: p => p.wb ? 100 / 60 : 90 / 60 } ] },
+      { n: '스트레이프 + 스나이핑', m: 130, hits: 4, snipe: true, rate: p => p.wb ? 100 / 60 : 90 / 60 },
+      { n: '스트레이프 (4발) · 스트만 사용', m: 130, hits: 4, rate: p => p.wb ? 100 / 60 : 90 / 60 } ] },
   dk: { name: '다크나이트', etcItems: [{ n: '비홀더', v: 15 }, { n: '드래곤블러드', v: 12 }], kind: 'cap', incName: '버서크 (데미지 증가, %)', incMode: 'mult', incHint: '240 입력 = 데미지 ×2.4', wbText: '버스터 초당 69/60, 미사용 61/60', buff: { bunno: 0 }, main: 'STR', sub: 'DEX', base: 18, wc: 5,
     def: { mainExtra: 338, subA: 196, atk: 317, mastery: 80, boss: 24, inc: 240, selfCr: 0, selfCd: 0, etc: 27, cubeCr: 8, cubeCd: 20, wb: 1 },
     skills: [
