@@ -213,7 +213,7 @@ aside .f select{width:100%;text-align:left}
 <main>
 <header>
   <div><h1>로나월드 스공 · DPS 계산기</h1>
-  <p class="upd">최종 수정: 2026-12-18 17:10</p>
+  <p class="upd">최종 수정: 2026-12-18 17:11</p>
   <p class="mut">직업을 고르고 스탯창 수치를 입력하면 스공과 스킬별 DPS가 나옵니다. 입력칸의 숫자는 예시값입니다.</p>
   <p class="mut">입력한 값은 이 브라우저에 자동으로 저장됩니다. 브라우저 캐시·사이트 데이터를 지우거나 다른 기기, 다른 브라우저에서 열면 기본값으로 돌아갑니다. 기본값으로 초기화 버튼을 누르면 모든 값이 처음 기본값으로 돌아갑니다.</p></div>
   <div class="right">
@@ -318,9 +318,9 @@ const JOBS = {
     skills: [
       { n: '데몰 (8타)', m: 900, hits: 8, rate: 26 / 60, xatk: 30 },
       { n: '피스트 총합 (1~6타)', m: 300, hits: 10, rate: 0.33, xatk: 20, rbMul: 1, cap: 599999, parts: [{ w: 4 }, { w: 2, cap: 1 }, { w: 4, cap: 1 }] },
-      { n: '드스 1타 (2배 적용) / 2타 동일', m: 810, hits: 2, rate: 1.11, xatk: 20, rbMul: 1 },
-      { n: '드스', pn: '드스', pick: [3, 4, 5, 6], m: 810, hits: 3, rate: 1.11, xatk: 20, rbMul: 1 },
-      { n: '피스트 + 드스 1타겟', combo: [1, 2], rate: 0.33 } ] },
+      { n: '피스트 + 드스 1타겟', combo: [1, 3], rate: 0.33 },
+      { n: '드스 1타 (2배 적용)', n2: '2타 동일', m: 810, hits: 2, rate: 1.11, xatk: 20, rbMul: 1 },
+      { n: '드스', pn: '드스', pick: [3, 4, 5, 6], m: 810, hits: 3, rate: 1.11, xatk: 20, rbMul: 1 } ] },
   nar: { name: '나이트로드', kind: 'rogue', main: 'LUK', sub: 'DEX+STR', base: -3, wc: 5,
     def: { mainExtra: 301, subA: 136, subB: 85, atk: 261, mastery: 60, boss: 24, inc: 0, selfCr: 50, selfCd: 100, etc: 0, cubeCr: 8, cubeCd: 20 },
     skills: [ { n: '트스 (6발)', m: 225, hits: 4.5, rate: 100 / 60 } ] },
@@ -447,6 +447,7 @@ let S = freshS();
 function load(st) {
   if (st && st.v === 7 && st.job && JOBS[st.job]) S = Object.assign(S, st);
   if (!S.mv1) { S.mv1 = 1; const sk = S.sk && S.sk.vip, pk = S.pk && S.pk.vip; if (sk) { if (sk[4]) sk[3] = sk[4]; else delete sk[3]; delete sk[4]; } if (pk) { if (pk[4]) pk[3] = pk[4]; delete pk[4]; } if (S.skill >= 3) S.skill = S.job === 'vip' ? 3 : S.skill; }
+  if (!S.mv2) { S.mv2 = 1; const sk = S.sk && S.sk.vip, pk = S.pk && S.pk.vip; if (sk) { const o2 = sk[2], o3 = sk[3]; delete sk[2]; delete sk[3]; delete sk[4]; if (o2) sk[3] = o2; if (o3) sk[4] = o3; } if (pk) { if (pk[3]) pk[4] = pk[3]; delete pk[3]; } if (S.job === 'vip') S.skill = ({ 2: 3, 3: 4, 4: 2 })[S.skill] != null ? ({ 2: 3, 3: 4, 4: 2 })[S.skill] : S.skill; }
   S.g = Object.assign({}, GLOBAL_DEF, S.g); S.g.letter = GLOBAL_DEF.letter;
   S.add = Object.assign({ cr: 0, cd: 0, main: 0, atk: 0 }, S.add || {});
   jobIds.forEach(j => { S.p[j] = Object.assign({}, JOBS[j].def, S.p[j] || {}); if (JOBS[j].wbText) S.p[j].wb = 1; ['mastery', 'selfCr', 'selfCd', 'inc', 'evDmg', 'etc'].forEach(k => { if (JOBS[j].def[k] != null) S.p[j][k] = JOBS[j].def[k]; }); delete S.p[j].etcParts; S.bf[j] = Object.assign({}, BF_DEF, JOBS[j].buff || {}, S.bf[j] || {}); });
@@ -513,7 +514,7 @@ function buildForm() {
   sks.forEach((s, i) => {
     const r = typeof s.rate === 'function' ? s.rate(p) : s.rate;
     if (s.combo) { t += `<tr><td>${s.n}</td><td colspan="4" class="mut">피스트 + 드스 1타(2배 적용) 합산 · 초당 ${r}회</td></tr>`; return; }
-    t += `<tr><td>${s.n}</td><td><input class="sk" data-i="${i}" data-k="m" type="number" step="1" value="${s.m}"></td>
+    t += `<tr><td>${s.n}${s.n2 ? `<span class="l2">${s.n2}</span>` : ''}</td><td><input class="sk" data-i="${i}" data-k="m" type="number" step="1" value="${s.m}"></td>
       <td>${s.pick ? `<span class="mut">${s.hits} (선택)</span>` : s.hitsMin != null ? `<input class="sk" data-i="${i}" data-k="hits" type="number" step="0.1" value="${s.hits}" title="최대 스공 기준 타수"><input class="sk" data-i="${i}" data-k="hitsMin" type="number" step="0.1" value="${s.hitsMin}" title="최소 스공 기준 타수" style="margin-top:6px">` : `<input class="sk" data-i="${i}" data-k="hits" type="number" step="${s.hits % 1 ? 0.1 : 1}" value="${s.hits}">`}</td>
       <td>${s.snipe ? '<span class="mut">사이클</span>' : typeof s.rate === 'function' ? `<span class="mut">${r.toFixed(3)}</span>` : `<input class="sk" data-i="${i}" data-k="rate" data-def="${(+r).toFixed(5)}" type="number" step="0.01" value="${(+r).toFixed(5)}">`}</td>
       <td><input class="sk" data-i="${i}" data-k="bonus" type="number" step="1" value="${s.bonus || ''}" placeholder="0"></td></tr>`;
@@ -574,7 +575,7 @@ function render() {
   const conds = CONDS.filter(([c]) => !(j.hideConds || []).includes(c) && !(c === 'rb' && S.g.on_rb === false));
   let h = '<div class="scroll"><table class="tbl big-tbl"><tr><th>스킬</th><th>조건</th><th>크확</th><th>크뎀</th><th>1회 평균</th><th>DPS</th></tr>';
   sks.forEach((sk, si) => {
-    const title = sk.pick ? `${sk.pn} <select class="pk" data-i="${si}">${sk.pick.map(n => `<option value="${n}"${n === sk.sel ? ' selected' : ''}>${n}타</option>`).join('')}</select>` : sk.n;
+    const title = sk.pick ? `${sk.pn} <select class="pk" data-i="${si}">${sk.pick.map(n => `<option value="${n}"${n === sk.sel ? ' selected' : ''}>${n}타</option>`).join('')}</select>` : sk.n + (sk.n2 ? `<span class="l2">${sk.n2}</span>` : '');
     conds.forEach(([c, nm0], ci) => {
       const nm = (j.condNames || {})[c] || nm0;
       const r = SR(sks, j, p, o, B, sk, c);
