@@ -222,7 +222,7 @@ aside .f select{width:100%;text-align:left}
 <main>
 <header>
   <div><h1>로나월드 스공 · DPS 계산기</h1>
-  <p class="upd">최종 수정: 2026-12-19 02:57</p>
+  <p class="upd">최종 수정: 2026-12-19 03:05</p>
   <p class="mut">직업을 고르고 스탯창 수치를 입력하면 스공과 스킬별 DPS가 나옵니다. 입력칸의 숫자는 예시값입니다.</p>
   <p class="mut">입력한 값은 이 브라우저에 자동으로 저장됩니다. 브라우저 캐시·사이트 데이터를 지우거나 다른 기기, 다른 브라우저에서 열면 기본값으로 돌아갑니다. 기본값으로 초기화 버튼을 누르면 모든 값이 처음 기본값으로 돌아갑니다.</p></div>
   <div class="right">
@@ -233,7 +233,7 @@ aside .f select{width:100%;text-align:left}
   </div>
 </header>
 <div id="jobs" class="jobs"></div>
-<div id="unfinished" class="warn" style="display:none"></div>
+<div id="unfinished" class="warn" style="visibility:hidden">미완성 안내</div>
 
 <div class="layout">
 <aside>
@@ -559,7 +559,7 @@ function buildForm() {
   $('cmp-skill').innerHTML = sks.map((s, i) => `<option value="${i}">${s.n}</option>`).join('');
   if (S.skill >= sks.length) S.skill = 0;
   $('cmp-skill').value = S.skill;
-  { const w = $('unfinished'); w.style.display = j.unfinished ? '' : 'none'; w.textContent = j.unfinished ? `${j.name}는 미완성입니다. 수치는 조정될 수 있습니다.` : ''; }
+  { const w = $('unfinished'); w.style.display = ''; w.style.visibility = j.unfinished ? '' : 'hidden'; w.textContent = j.unfinished ? `${j.name}는 미완성입니다. 수치는 조정될 수 있습니다.` : '미완성 안내'; }
   { const hs = j.skills.some(s => s.snipe); $('snipe-wrap').style.display = hs ? '' : 'none'; if (hs) $('f-snipeDmg').value = p.snipeDmg || ''; }
   $('wb-wrap').style.display = j.wbText ? '' : 'none'; $('wb-text').textContent = j.wbText || '';
   $('wb').checked = !!p.wb;
@@ -642,8 +642,23 @@ function fill() {
   $('ovCr').value = g.ovCr; $('ovCd').value = g.ovCd; $('halo').checked = g.halo; $('yeongme').checked = g.yeongme; $('horn').checked = !!g.horn; $('pink').checked = !!g.pink; ['rb', 'dalgi', 'sangdal', 'bunno', 'cookie'].forEach(k => $('on-' + k).checked = g['on_' + k] !== false); $('meyong').value = g.meyong;
   $('letterOn').checked = g.letterOn; $('letter').value = g.letter;
   $('target').value = g.target || '';
-  buildForm(); render();
+  buildForm(); equalize(); render();
 }
+// 직업을 바꿔도 칸 위치가 같도록: 모든 직업의 입력 영역 높이 중 가장 큰 값으로 맞춤
+var EQ = false;
+function equalize() {
+  if (EQ) return; EQ = true;
+  const keep = S.job, f = $('form'), adv = $('adv'), un = $('unfinished');
+  try {
+    f.style.minHeight = adv.style.minHeight = '';
+    let hf = 0, ha = 0;
+    jobIds.forEach(id => { S.job = id; buildForm(); hf = Math.max(hf, f.offsetHeight); ha = Math.max(ha, adv.offsetHeight); });
+    S.job = keep; buildForm();
+    if (hf) f.style.minHeight = hf + 'px';
+    if (ha) adv.style.minHeight = ha + 'px';
+  } finally { S.job = keep; EQ = false; }
+}
+var eqT; window.addEventListener('resize', () => { clearTimeout(eqT); eqT = setTimeout(() => { readForm(); equalize(); render(); }, 200); });
 document.addEventListener('click', e => {
   const b = e.target.closest('.job');
   if (b && !b.disabled) { readForm(); S.job = b.dataset.j; S.skill = 0; buildForm(); render(); }
